@@ -31,11 +31,13 @@ namespace RubyProfile
         Json V=RubyVault::Object();
         V["master"]=P.Master;V["music"]=P.Music;V["ambient"]=P.Ambient;V["fx"]=P.FX;
         V["narration"]=P.Narration;V["dialogue"]=P.Dialogue;
-        V["quality"]=P.Quality;V["fov"]=P.Fov;V["sensitivity"]=P.Sensitivity;V["reverse"]=P.bReverse;
+        V["quality"]=P.Quality;V["fov"]=P.Fov;V["sensitivity"]=P.Sensitivity;V["reverse"]=P.bReverse;V["auto_camera"]=P.bAssistCamera;
         V["sway"]=P.Sway;V["guide"]=P.bGuide;V["hud"]=P.bHud;V["minimap"]=P.bMinimap;
         V["subtitles"]=P.bSubtitles;V["hour"]=P.Hour;V["climate"]=P.Climate;V["fullscreen"]=P.bFullscreen;
         V["scale"]=P.Scale;V["photo"]=P.bPhoto;V["manual"]=P.bManual;V["cap"]=P.Cap;
         V["ambient_clock"]=P.bAmbientClock;
+        V["english"]=P.bEnglish;V["english_subtitles"]=P.bEnglishSubs;
+        V["english_audio"]=P.bEnglishSpeech;V["book_language"]=P.BookLanguage;
         return V;
     }
 
@@ -57,7 +59,12 @@ namespace RubyProfile
         P.Climate=V.Int("climate",0,4,P.Climate);
         P.Cap=V.Int("cap",0,3,P.Cap);
         P.bReverse=V.Bool("reverse",P.bReverse);
+        P.bAssistCamera=V.Bool("auto_camera",P.bAssistCamera);
         P.bGuide=V.Bool("guide",P.bGuide);
+        P.bEnglish=V.Bool("english",false);
+        P.bEnglishSubs=V.Bool("english_subtitles",P.bEnglish);
+        P.bEnglishSpeech=V.Bool("english_audio",P.bEnglish);
+        P.BookLanguage=V.Int("book_language",0,2,P.bEnglish?1:0);
         P.bHud=V.Bool("hud",P.bHud);
         P.bMinimap=V.Bool("minimap",P.bMinimap);
         P.bSubtitles=V.Bool("subtitles",P.bSubtitles);

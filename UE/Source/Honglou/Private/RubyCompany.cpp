@@ -178,8 +178,9 @@ bool FRubyCompany::Open(const FString& Relative,bool Repeat)
         UE_LOG(LogTemp,Warning,TEXT("HL_FILM_MISSING %s"),*Relative);
         bError=true;return false;
     }
-    // The audition reel is self-contained. Story lines use independent WAV masters.
-    bMediaSound=Repeat || !PrepareSpeech();
+    // The original-language audition has a reference soundtrack. Play the
+    // requested narration and dialogue from the separate 24 kHz stems.
+    bMediaSound=!PrepareSpeech();
     if(bMediaSound)
     {
         Voice->SetVolumeMultiplier(float(Repeat?.82*SpeechGain(false):J.Pref.Master));
@@ -237,11 +238,9 @@ bool FRubyCompany::Project(float Dt)
         UE_LOG(LogTemp,Warning,TEXT("HL_FILM_ERROR %s wait=%.1f"),*Current,Waiting);return false;
     }
     if(!bReady || bPaused)return true;
-    if(!bLoop)
-    {
-        PlaySpeech(Pos);
-        if(!EffectPCM.IsEmpty())ProjectEffect(Pos);
-    }
+    if(bLoop && LastPTS>.3 && Pos+.36<LastPTS) {StopLine();ResyncCount=0;}
+    PlaySpeech(Pos);
+    if(!bLoop && !EffectPCM.IsEmpty())ProjectEffect(Pos);
     if(Pos>0. && FMath::Abs(Pos-LastPTS)<.00002)Stall+=FMath::Min(double(Dt),.2);
     else Stall=0.;
     const bool End=(Len>.2 && Pos>=Len-.028) || (LastPTS>.3 && Pos+.36<LastPTS) ||
@@ -396,9 +395,28 @@ double FRubyCompany::SpeechGain(bool Reader) const
 }
 bool FRubyCompany::PrepareSpeech()
 {
+    if(!IsValid(ReaderChannel) || !IsValid(CastChannel))return false;
+    const FString Base=FPaths::ProjectContentDir();
+    const FString Folder=Base/(J.Pref.bEnglishSpeech?TEXT("VoiceEN"):TEXT("VoiceBook"));
+    if (bLoop)
+    {
+        if (!J.Pref.bEnglishSpeech) return false;
+        const FString Key=FPaths::GetBaseFilename(Current);
+        if (Key.Len()!=3 || Key[0]!=TCHAR('P')) return false;
+        const int32 Id=FCString::Atoi(*Key.Mid(1));
+        if (Id<1 || Id>17) return false;
+        FAudioTake Intro;
+        const FString File=Folder/TEXT("Cast")/(Key+TEXT(".wav"));
+        if (!FFileHelper::LoadFileToArray(Intro.Wave,*File) || Intro.Wave.Num()<2460) return false;
+        const int32 Count=(Intro.Wave.Num()-44)/2;
+        if(!RubyMediaVoice::Master(Intro.Wave,Count))return false;
+        Intro.Cue={Key,Id,6000,Count};
+        Speech.Add(MoveTemp(Intro));
+        if(J.bTesting)UE_LOG(LogTemp,Display,TEXT("HL_DUB_INTRO_EN %s"),*Key);
+        return true;
+    }
     const FPictureTiming* Timing=Programme.Find(Current);
-    if(!Timing || Timing->Speech.IsEmpty() || !IsValid(ReaderChannel) || !IsValid(CastChannel))return false;
-    const FString Folder=FPaths::ProjectContentDir()/TEXT("VoiceBook");
+    if(!Timing || Timing->Speech.IsEmpty())return false;
     TArray<FAudioTake> Loaded;
     Loaded.Reserve(Timing->Speech.Num());
     for(const FVoiceCue& Cue:Timing->Speech)
@@ -415,7 +433,7 @@ bool FRubyCompany::PrepareSpeech()
         }
     }
     Speech=MoveTemp(Loaded);
-    if(J.bTesting)UE_LOG(LogTemp,Display,TEXT("HL_DUB_LOADED %s independent=%d"),*Current,Speech.Num());
+    if(J.bTesting)UE_LOG(LogTemp,Display,TEXT("HL_DUB_LOADED %s independent=%d language=%s"),*Current,Speech.Num(),J.Pref.bEnglishSpeech?TEXT("en"):TEXT("zh"));
     return true;
 }
 void FRubyCompany::StopLine()
@@ -436,6 +454,19 @@ void FRubyCompany::RemoveSpeech()
     StopLine();
     Speech.Reset();
     ResyncCount=0;
+}
+void FRubyCompany::ChangeVoice()
+{
+    if(Current.IsEmpty() || !Player.IsValid() || !IsValid(Voice))return;
+    if(bMediaSound) Voice->Stop();
+    RemoveSpeech();
+    bMediaSound=!PrepareSpeech();
+    if(bMediaSound)
+    {
+        Voice->SetVolumeMultiplier(float(bLoop?.82*SpeechGain(false):J.Pref.Master));
+        Voice->Start();
+    }
+    else if(bReady && !bPaused)PlaySpeech(Player->GetTime().GetTotalSeconds());
 }
 void FRubyCompany::PlaySpeech(double Seconds)
 {

@@ -1,4 +1,5 @@
 #if !defined(RUBY_WORLD_OFFLINE)
+#include "RubyLanguage.h"
 #include "RubyWorld.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SceneComponent.h"
@@ -205,7 +206,7 @@ bool ARubyWorld::Initialize(const TSharedPtr<FJsonObject>& Garden)
     DynamicMeshes.Reset();
     const FString File=FPaths::Combine(FPaths::ProjectContentDir(),TEXT("Honglou/Data/World.rbi"));
     if(!FFileHelper::LoadFileToArray(S.Buffer,*File) || S.Buffer.Num()<32)
-        return Fail(FString::Printf(TEXT("場景索引無法讀取　%s"),*File));
+        return Fail((RubyLex::English()?FString::Printf(TEXT("Could not read scene index %s"),*File):FString::Printf(TEXT("場景索引無法讀取　%s"),*File)));
     const uint32 Crc=FCrc::MemCrc32(S.Buffer.GetData(),S.Buffer.Num()-4);
     if(!S.Bank.Decode({S.Buffer.GetData(),std::size_t(S.Buffer.Num())},Crc))
         return Fail(TEXT("場景索引版本、檢查碼或實例資料不符。"));
@@ -234,10 +235,10 @@ bool ARubyWorld::Initialize(const TSharedPtr<FJsonObject>& Garden)
     {
         if(!(S.Bank.Assets[Id].Bits&(RubyWire::Moving|RubyWire::Creature)))continue;
         UStaticMesh* M=Cast<UStaticMesh>(S.Paths[Id].ResolveObject());
-        if(!M)return Fail(FString::Printf(TEXT("缺少互動模型　%s"),*S.Paths[Id].ToString()));
+        if(!M)return Fail((RubyLex::English()?FString::Printf(TEXT("Missing interactive model %s"),*S.Paths[Id].ToString()):FString::Printf(TEXT("缺少互動模型　%s"),*S.Paths[Id].ToString())));
         FString Name;
         if(!(*Names)[Id].IsValid() || !(*Names)[Id]->TryGetString(Name) || Name.IsEmpty() || S.Models.Contains(Name))
-            return Fail(FString::Printf(TEXT("互動模型名稱無效　%d"),Id));
+            return Fail((RubyLex::English()?FString::Printf(TEXT("Invalid model name %d"),Id):FString::Printf(TEXT("互動模型名稱無效　%d"),Id)));
         DynamicMeshes.Add(M);
         S.Models.Add(Name,M);
     }
@@ -280,7 +281,7 @@ void ARubyWorld::SetView(double East,double South,int32 Quality,bool bImmediate)
     if(!bChanged)return;
     if(S.Plan.Desired.empty())
     {
-        Fail(FString::Printf(TEXT("視點不在場景範圍內　%.2f, %.2f"),East,South));
+        Fail((RubyLex::English()?FString::Printf(TEXT("View outside the world at %.2f, %.2f"),East,South):FString::Printf(TEXT("視點不在場景範圍內　%.2f, %.2f"),East,South)));
         return;
     }
     S.bView=true;
@@ -367,8 +368,8 @@ bool ARubyWorld::Mount(int32 Tile)
     if(!bGood)
     {
         Staged.Destroy();
-        if(Missing!=INDEX_NONE)return Fail(FString::Printf(TEXT("缺少場景網格　%s"),*S.Paths[Missing].ToString()));
-        return Fail(FString::Printf(TEXT("分區元件未能建立　%d, %d / %d"),T.East,T.South,T.Lod));
+        if(Missing!=INDEX_NONE)return Fail((RubyLex::English()?FString::Printf(TEXT("Missing scene mesh %s"),*S.Paths[Missing].ToString()):FString::Printf(TEXT("缺少場景網格　%s"),*S.Paths[Missing].ToString())));
+        return Fail((RubyLex::English()?FString::Printf(TEXT("Failed to create area %d, %d / %d"),T.East,T.South,T.Lod):FString::Printf(TEXT("分區元件未能建立　%d, %d / %d"),T.East,T.South,T.Lod)));
     }
     S.Live.Add(Tile,MoveTemp(Staged));
     ++S.Active;
@@ -456,7 +457,7 @@ void ARubyWorld::Pump(bool bImmediate)
                 Request=Manager.RequestAsyncLoad(MoveTemp(Paths),FStreamableDelegate(),Priority);
                 if(!Request.IsValid())
                 {
-                    Fail(FString::Printf(TEXT("無法排入場景分區　%d, %d / %d"),Tile.East,Tile.South,Tile.Lod));
+                    Fail((RubyLex::English()?FString::Printf(TEXT("Could not queue area %d, %d / %d"),Tile.East,Tile.South,Tile.Lod):FString::Printf(TEXT("無法排入場景分區　%d, %d / %d"),Tile.East,Tile.South,Tile.Lod)));
                     return;
                 }
                 S.Requests.Add(Item.Id,Request);

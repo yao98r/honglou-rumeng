@@ -10,8 +10,18 @@ static FString Single(FString T)
 }
 void Lines(FBoxArea R,const FString& Text,int32 MaxSize,int32 MaxLines,FLinearColor Color)
 {
-    const FString Phrase=Single(Text);
+    const FString Phrase=Single(RubyLex::Text(Text));
     if(Phrase.IsEmpty()) return;
+    if(RubyLex::English())
+    {
+        int32 Points=MaxSize;
+        TArray<FString> Parts;
+        RubyLex::Split(Phrase,R.W,MaxLines,Points,Parts);
+        const double RowH=FMath::Min(R.H/FMath::Max(Parts.Num(),1),Points*1.86);
+        for(int32 N=0;N<Parts.Num();++N)
+            Left({R.X,R.Y+N*RowH,R.W,RowH},Parts[N],Points,Color);
+        return;
+    }
     // Count Unicode scalars so a rare character cannot be split between lines.
     int32 Units=0;
     for(TCHAR T:Phrase) if(T<0xdc00 || T>0xdfff) ++Units;
@@ -104,7 +114,7 @@ void Selection(FRubyTale& D)
     Left({X+255.,Y+386,182,44},A.Byname,20,Red,true);
     P.Text({R.Right()-236.,Y+387,192,40},A.Token,16,Muted,false,EJustify::Right);
     const int32 First=D.Beats[D.Tracks[D.Select][0]].Ch;
-    Left({X,Y+441,W,36},FString::Printf(TEXT("自第 %d 回起　·　可親歷 %d 場"),First,D.Tracks[D.Select].Num()),17,Muted);
+    Left({X,Y+441,W,36},(RubyLex::English()?FString::Printf(TEXT("Chapter %d onward · %d scenes"),First,D.Tracks[D.Select].Num()):FString::Printf(TEXT("自第 %d 回起　·　可親歷 %d 場"),First,D.Tracks[D.Select].Num())),17,Muted);
     Lines({X,Y+491,W,144.},A.Invitation,21,4,Ink);
     const auto& H=D.Recent[D.Select];
     P.Rule(X,Y+650,W,Brass);
@@ -133,10 +143,10 @@ void ChapterList(FRubyTale& D)
     }
     const auto& A=D.Selected();
     const double X=R.X+861.,Y=R.Y+124.,W=R.W-908.;
-    Left({X,Y,W,61},FString::Printf(TEXT("第 %d 回"),A.Number),31,Pine,true);
+    Left({X,Y,W,61},(RubyLex::English()?FString::Printf(TEXT("Chapter %d"),A.Number):FString::Printf(TEXT("第 %d 回"),A.Number)),31,Pine,true);
     P.Rule(X,Y+72,W);
     Lines({X,Y+103,W,247.},A.Lead,21,6,Ink);
-    Left({X,Y+353,W,39},FString::Printf(TEXT("共 %d 場　·　%s"),A.Count,*D.Beats[A.First].Title),17,Muted);
+    Left({X,Y+353,W,39},(RubyLex::English()?FString::Printf(TEXT("%d scenes · %s"),A.Count,*D.Beats[A.First].Title):FString::Printf(TEXT("共 %d 場　·　%s"),A.Count,*D.Beats[A.First].Title)),17,Muted);
     Button({X,Y+420,W,69},TEXT("由此回入夢"),Cmd(EC::New,0),2,true,24,true);
     Button({X,Y+507,W,54},TEXT("接續章回存卷"),Cmd(EC::Continue,0),1,D.Recent[0].Slot>=0,18);
     P.Rule(R.X+41,R.Y+736,R.W-82);
@@ -191,7 +201,7 @@ void ChapterPage(FRubyTale& D)
     Seal({X,Y+25,50,50});
     Left({X+74.,Y+18.,403,62.},B.Title,32,Pine,true);
     Button({R.Right()-156.,Y+31,120.,44.},TEXT("回到園中"),Cmd(EC::Walk),0,true,15);
-    const FString Where=FString::Printf(TEXT("%s　·　第 %d 回　 %d / %d　　%s"),*D.TrackName(D.Route),B.Ch,B.Ordinal,Part.Count,*Spot);
+    const FString Where=(RubyLex::English()?FString::Printf(TEXT("%s · Ch. %d   %d / %d     %s"),*D.TrackName(D.Route),B.Ch,B.Ordinal,Part.Count,*Spot):FString::Printf(TEXT("%s　·　第 %d 回　 %d / %d　　%s"),*D.TrackName(D.Route),B.Ch,B.Ordinal,Part.Count,*Spot));
     Left({X,Y+83,W,36},Where,15,Muted);
     P.Rule(X,Y+124,W);
     if (!bReply)
@@ -273,7 +283,7 @@ void ChapterPage(FRubyTale& D)
     }
     RightBadge({38.,32.,151.,46.},TEXT("暫歇　 Esc"),Cmd(EC::Pause));
     {
-        const FString Steps=FString::Printf(TEXT("%s　｜　第 %d / %d 場"),*D.TrackName(D.Route),D.Step+1,D.Count());
+        const FString Steps=(RubyLex::English()?FString::Printf(TEXT("%s    |    Scene %d / %d"),*D.TrackName(D.Route),D.Step+1,D.Count()):FString::Printf(TEXT("%s　｜　第 %d / %d 場"),*D.TrackName(D.Route),D.Step+1,D.Count()));
         RightBadge({38.,P.H-87.,327.,47.},Steps,Cmd(EC::Pause));
     }
     if(!D.Notice.IsEmpty())
@@ -286,7 +296,7 @@ void LastPage(FRubyTale& D)
 {
     const FBoxArea R{P.W-758.,(P.H-720.)*.5,720.,720.};
     const double X=R.X+40,Y=R.Y,W=R.W-80;
-    HalfHeader(R,D.Route?TEXT("此人卷終"):TEXT("一百二十回終"),FString::Printf(TEXT("%s　·　終於第 %d 回"),*D.TrackName(D.Route),D.Beat().Ch));
+    HalfHeader(R,D.Route?TEXT("此人卷終"):TEXT("一百二十回終"),(RubyLex::English()?FString::Printf(TEXT("%s · Ends in Chapter %d"),*D.TrackName(D.Route),D.Beat().Ch):FString::Printf(TEXT("%s　·　終於第 %d 回"),*D.TrackName(D.Route),D.Beat().Ch)));
     Left({X,Y+151,W,70},D.Route?D.Players[D.Route].Byname:FString(TEXT("歸彼大荒")),30,Pine,true);
     Lines({X,Y+244,W,134},D.Beat().After,20,4,Ink);
     Lines({X,Y+406,W,69.},D.Route?TEXT("此人的親歷至此。其後他人的見聞，仍可從章回目錄尋讀。"):TEXT("故事已到最後一場。仍可留在此地，翻書、看景、重讀。"),17,2,Muted);

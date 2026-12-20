@@ -1,4 +1,5 @@
 #include "RubyAtlas.h"
+#include "RubyLanguage.h"
 
 #include "RubyAtlasMath.h"
 #include "RubyTypography.h"
@@ -77,7 +78,7 @@ namespace RubyMap
 
     struct FAtlasEntry
     {
-        FString Title,Area,Type,Address,Description,Head,Keywords;
+        FString Title,Area,Type,Address,Description,Head,HeadEnglish,Keywords;
         TArray<int32> Sources;
         Point Target;
         Footprint Bounds;
@@ -87,7 +88,8 @@ namespace RubyMap
     struct FBookHint
     {
         int32 Chapter=0;
-        FString Hint,Keyword,Paragraph;
+        FString Hint,EnglishHint,Keyword,Paragraph;
+        int32 Number=0;
     };
 
     struct FRegion { const TCHAR* Name; V Position; };
@@ -203,11 +205,14 @@ struct FRubyAtlasState
             Hint.Chapter=static_cast<int32>(NumberOf(O,TEXT("n")));
             const int32 Para=static_cast<int32>(NumberOf(O,TEXT("para")))-1;
             if (!Paragraphs.IsValidIndex(Hint.Chapter-1) || !Paragraphs[Hint.Chapter-1].IsValidIndex(Para)) { return false; }
+            Hint.Number=Para+1;
             Hint.Paragraph=Paragraphs[Hint.Chapter-1][Para];
             const FString Anchor=StringOf(O,O->HasField(TEXT("text"))?TEXT("text"):TEXT("anchor"));
             Hint.Hint=FString::Printf(TEXT("第%d回　%s"),Hint.Chapter,*Cut(Anchor.Replace(TEXT("\n"),TEXT("　")),28));
             Hint.Keyword=Fold(StringOf(O,TEXT("title"))+TEXT("|")+StringOf(O,TEXT("name"))+
                 TEXT("|")+StringOf(O,TEXT("notes"))+TEXT("|")+Join(ArrayOf(O,TEXT("props")))+TEXT("|")+Anchor);
+            Hint.Keyword+=Fold(TEXT("|")+RubyLex::Name(StringOf(O,TEXT("title")))+TEXT("|")+RubyLex::Name(StringOf(O,TEXT("name")))+
+                TEXT("|")+RubyLex::Name(StringOf(O,TEXT("notes")))+TEXT("|")+RubyLex::EnglishText(Join(ArrayOf(O,TEXT("props")))));
         }
         const TSet<FString> Primary={TEXT("瀟湘館"),TEXT("沁芳亭"),TEXT("蘅蕪苑"),TEXT("櫳翠庵"),TEXT("稻香村"),
             TEXT("怡紅院"),TEXT("藕香榭"),TEXT("秋爽齋"),TEXT("省親別墅牌坊"),TEXT("大觀園"),TEXT("寧國府大門"),
@@ -237,10 +242,12 @@ struct FRubyAtlasState
             E.Target={NumberOf(O,TEXT("x")),NumberOf(O,TEXT("z")),static_cast<int32>(NumberOf(O,TEXT("level")))};
             E.bMain=Primary.Contains(E.Title);
             O->TryGetBoolField(TEXT("fast"),E.bFast);
-            E.Keywords=Fold(TEXT("|")+E.Title+TEXT("|")+E.Area+E.Title+TEXT("|")+E.Type+TEXT("|")+E.Description+TEXT("|"));
+            E.HeadEnglish=Fold(RubyLex::Name(E.Title));
+            E.Keywords=Fold(TEXT("|")+E.Title+TEXT("|")+E.Area+E.Title+TEXT("|")+E.Type+TEXT("|")+E.Description+TEXT("|"))+
+                E.HeadEnglish+Fold(TEXT("|")+RubyLex::Name(E.Area)+TEXT("|")+RubyLex::Name(E.Type)+TEXT("|")+RubyLex::EnglishText(E.Description)+TEXT("|"));
             for (const JValue& J : ArrayOf(O,TEXT("alias")))
             {
-                E.Keywords+=Fold(J->AsString())+TEXT("|");
+                E.Keywords+=Fold(J->AsString())+TEXT("|")+Fold(RubyLex::Name(J->AsString()))+TEXT("|");
                 if (E.Address.IsEmpty()) { E.Address=TEXT("又稱")+J->AsString(); }
             }
             Attach(E,Ref[I]->AsArray());
@@ -269,7 +276,9 @@ struct FRubyAtlasState
             const FString Contents=Join(Meta[3]->AsArray());
             E.Address=StringOf(O,TEXT("building"));
             E.Description=E.Address+(Contents.IsEmpty()?FString():TEXT("　·　")+Contents);
-            E.Keywords=Fold(TEXT("|")+E.Title+TEXT("|")+E.Area+E.Title+TEXT("|")+E.Type+TEXT("|")+E.Description+TEXT("|"));
+            E.HeadEnglish=Fold(RubyLex::Name(E.Title));
+            E.Keywords=Fold(TEXT("|")+E.Title+TEXT("|")+E.Area+E.Title+TEXT("|")+E.Type+TEXT("|")+E.Description+TEXT("|"))+
+                E.HeadEnglish+Fold(TEXT("|")+RubyLex::Name(E.Area)+TEXT("|")+RubyLex::Name(E.Type)+TEXT("|")+RubyLex::EnglishText(E.Description)+TEXT("|"));
             Attach(E,ArrayOf(Study[I]->AsObject(),TEXT("direct")));
         }
         for (const JValue& J : ArrayOf(Plan,TEXT("structure")))
@@ -375,9 +384,9 @@ struct FRubyAtlasState
             int32 Weight=0;
             if (!Needle.IsEmpty())
             {
-                if (!bByChapter && E.Head==Needle) { Weight=0; }
+                if (!bByChapter && (E.Head==Needle || E.HeadEnglish==Needle)) { Weight=0; }
                 else if (!bByChapter && E.Keywords.Contains(Exact,ESearchCase::CaseSensitive)) { Weight=1; }
-                else if (!bByChapter && E.Head.Contains(Needle,ESearchCase::CaseSensitive)) { Weight=2; }
+                else if (!bByChapter && (E.Head.Contains(Needle,ESearchCase::CaseSensitive)||E.HeadEnglish.Contains(Needle,ESearchCase::CaseSensitive))) { Weight=2; }
                 else if (!bByChapter && E.Keywords.Contains(Needle,ESearchCase::CaseSensitive)) { Weight=3; }
                 else
                 {
@@ -590,9 +599,10 @@ namespace RubyMap
             const auto Size=RubyGlyphRun::Measure(Text,Font);
             return {static_cast<double>(Size.X),static_cast<double>(Size.Y)};
         }
-        void TextAt(V Center,const FString& Text,int32 Size,FLinearColor Color,bool bBrush=false) const
+        void TextAt(V Center,const FString& Source,int32 Size,FLinearColor Color,bool bBrush=false) const
         {
-            const FSlateFontInfo Font=bBrush ? FRubyTypography::Brush(Size) : FRubyTypography::Text(Size);
+            const FString Text=RubyLex::Text(Source);
+            const FSlateFontInfo Font=bBrush && !RubyLex::English() ? FRubyTypography::Brush(Size) : FRubyTypography::Text(Size);
             const V D=Measure(Text,Font);
             RubyGlyphRun::Draw(Elements,Layer,Geom(R::Around(Center,D.X,D.Z)),Text,Font,ESlateDrawEffect::None,Color);
         }
@@ -677,7 +687,7 @@ namespace RubyMap
                 {
                     const FString Text=Districts[I].Name;
                     const V Center=Cam.Pixel(Districts[I].Position);
-                    const R Region=R::Around(Center,Text.Len()*24.+27.,38.);
+                    const R Region=R::Around(Center,RubyLex::English()?Pen.Measure(RubyLex::Name(Text),FRubyTypography::Text(18)).X+24.:Text.Len()*24.+27.,38.);
                     if (!Clear(Region)) { continue; }
                     const int32 Id=DistrictFirst-I;
                     Pen.Fill(Region,(Hot==Id || Data->Filter==Text)?Seal:Pine);
@@ -709,7 +719,7 @@ namespace RubyMap
                 {
                     if (Object.Layer!=Cam.Layer) { continue; }
                     const V P=Cam.Pixel(Object.At);
-                    const R Marker=R::Around(P,21,21);
+                    const R Marker=R::Around(P,RubyLex::English()?Pen.Measure(RubyLex::Name(Object.Mark),FRubyTypography::Text(11)).X+8.:21.,21);
                     if (Clear(Marker))
                     {
                         Pen.Fill(Marker,Dye(0xf9efd4,.92f));
@@ -997,8 +1007,8 @@ namespace RubyMap
             if (bLabel)
             {
                 const int32 Size=bHighlight ? 17 : (E.bRoom ? 13 : 15);
-                const FString Name=Cut(E.Title,bHighlight ? 17 : 12);
-                const V Extent=Pen.Measure(Name,FRubyTypography::Brush(Size))+V{14.,5.};
+                const FString Name=Cut(RubyLex::Text(E.Title),RubyLex::English()?(bHighlight?30:23):(bHighlight?17:12));
+                const V Extent=Pen.Measure(Name,RubyLex::English()?FRubyTypography::Text(Size):FRubyTypography::Brush(Size))+V{14.,5.};
                 const double DX=Extent.X*.5+Radius+6.,DZ=Extent.Z*.5+Radius+6.;
                 for (V Offset : {V{0,-DZ},V{0,DZ},V{DX,0},V{-DX,0},V{DX,-DZ},V{-DX,-DZ}})
                 {
@@ -1044,7 +1054,8 @@ namespace RubyMap
             {
                 Pen.Fill(Box,Hot==Id ? Seal : (bOn ? Jade : Pine));
                 Pen.Edge(Box,Gold);
-                Pen.TextAt(Box.Center(),Label,Size,bOn ? Sun : Ivory);
+                if(RubyLex::English() && Label==TEXT("全圖"))Pen.TextAt(Box.Center(),TEXT("Fit"),Size,bOn?Sun:Ivory);
+                else Pen.TextAt(Box.Center(),Label,RubyLex::English()?FMath::Min(Size,14):Size,bOn ? Sun : Ivory);
                 Hits.Add(FMarkHit{Box,Id});
             };
             Badge({12,13,77,39},Ground,TEXT("地面"),15,Cam.Layer==0);
@@ -1070,7 +1081,7 @@ namespace RubyMap
             Pen.Fill({12,H-51,238,39},Dye(0x153b38,.93f));
             Pen.Path({A-V{0,8},A,B,B-V{0,8}},Ivory,2.f);
             Pen.Path({(A+B)*.5-V{0,4},(A+B)*.5},Ivory,2.f);
-            Pen.TextAt({148,H-31},FString::Printf(TEXT("%d 米"),static_cast<int32>(Metres)),13,Ivory);
+            Pen.TextAt({148,H-31},(RubyLex::English()?FString::Printf(TEXT("%d m"),static_cast<int32>(Metres)):FString::Printf(TEXT("%d 米"),static_cast<int32>(Metres))),13,Ivory);
             Pen.TextAt({211,H-31},Kind,15,Sun,true);
         }
     };
@@ -1087,8 +1098,8 @@ namespace RubyMap
 
     static FNode Script(const FString& Line,int32 Size,FLinearColor Color,bool bBrush=false)
     {
-        return SNew(STextBlock).Text(FText::FromString(Line)).ColorAndOpacity(FSlateColor(Color))
-            .Font(bBrush ? FRubyTypography::Brush(Size) : FRubyTypography::Text(Size))
+        return SNew(STextBlock).Text(FText::FromString(FRubyTypography::Print(RubyLex::Text(Line)))).ColorAndOpacity(FSlateColor(Color))
+            .Font(bBrush && !RubyLex::English() ? FRubyTypography::Brush(Size) : FRubyTypography::Text(Size))
             .TextShapingMethod(ETextShapingMethod::FullShaping);
     }
 
@@ -1119,7 +1130,7 @@ namespace RubyMap
 
     static FString MetresLabel(double D)
     {
-        return D<1000. ? FString::Printf(TEXT("%d 米"),static_cast<int32>(FMath::RoundToInt(D))) : FString::Printf(TEXT("%.2f 公里"),D*.001);
+        return D<1000. ? (RubyLex::English()?FString::Printf(TEXT("%d m"),static_cast<int32>(FMath::RoundToInt(D))):FString::Printf(TEXT("%d 米"),static_cast<int32>(FMath::RoundToInt(D)))) : (RubyLex::English()?FString::Printf(TEXT("%.2f km"),D*.001):FString::Printf(TEXT("%.2f 公里"),D*.001));
     }
 
     static FString Category(const FAtlasEntry& E)
@@ -1170,7 +1181,7 @@ namespace RubyMap
             [
                 SAssignNew(Edit,SEditableTextBox)
                 .Font(FRubyTypography::Text(17))
-                .HintText(FText::FromString(TEXT("地名、器物、引文或回次")))
+                .HintText(FText::FromString(RubyLex::Text(TEXT("地名、器物、引文或回次"))))
                 .ClearKeyboardFocusOnCommit(false)
                 .OnTextChanged_Lambda([this](const FText& Text)
                 {
@@ -1423,7 +1434,7 @@ namespace RubyMap
             }
             const FRow Index=SNew(SHorizontalBox);
             RowSlot(Index,Action(TEXT("上頁"),[this](){Turn(-1);},0,Data->Page>0),78);
-            const FString Numbers=FString::Printf(TEXT("%d / %d　共 %d 處"),Data->Page+1,Data->PageCount(),Data->Results.Num());
+            const FString Numbers=(RubyLex::English()?FString::Printf(TEXT("%d / %d · %d results"),Data->Page+1,Data->PageCount(),Data->Results.Num()):FString::Printf(TEXT("%d / %d　共 %d 處"),Data->Page+1,Data->PageCount(),Data->Results.Num()));
             if (!Data->Filter.IsEmpty())
             {
                 Index->AddSlot().FillWidth(1.f).Padding(0,0,6,0)
@@ -1459,7 +1470,7 @@ namespace RubyMap
                     {
                         if (Data->Matches.IsValidIndex(Ref) && Data->Matches[Ref]) { First=Ref; break; }
                     }
-                    Citation=Data->Citations[First].Hint;
+                    Citation=RubyLex::English()?Data->Citations[First].EnglishHint:Data->Citations[First].Hint;
                 }
                 else { Citation=TEXT("此處無直接引文，可查地點考據。"); }
             }
@@ -1476,10 +1487,16 @@ namespace RubyMap
             Stack(Page,ScaleLine(Script(Sub,15,Seal)),28,4);
             // Fixed two-line summary without cutting surrogate pairs. Full
             // notes and references remain accessible through the reader.
-            int32 BreakAt=FMath::Min(22,Info.Len());
+            Info=RubyLex::Text(Info);
+            const int32 Span=RubyLex::English()?42:22;
+            int32 BreakAt=FMath::Min(Span,Info.Len());
+            if(RubyLex::English() && BreakAt<Info.Len())
+            {
+                while(BreakAt>24 && Info[BreakAt]!=TCHAR(' '))--BreakAt;
+            }
             if (BreakAt>0 && Info[BreakAt-1]>=0xd800 && Info[BreakAt-1]<=0xdbff) { --BreakAt; }
             Stack(Page,ScaleLine(Script(Info.Left(BreakAt),15,Ink)),27);
-            Stack(Page,ScaleLine(Script(Cut(Info.Mid(BreakAt),22),15,Ink)),27,6);
+            Stack(Page,ScaleLine(Script(Cut(Info.Mid(BreakAt).TrimStart(),Span),15,Ink)),27,6);
             Stack(Page,ScaleLine(Script(Citation,14,Dust)),28,3);
             const FString Status=Data->Notice.IsEmpty() ? (bPath ? TEXT("按全程可看完整路線，淡色路段位於另一層。") : FString()) : Data->Notice;
             Stack(Page,ScaleLine(Script(Status,14,Data->Notice.IsEmpty()?Jade:Seal)),27);
@@ -1524,6 +1541,23 @@ bool FRubyAtlas::Initialize(const TSharedPtr<FJsonObject>& Garden,const TSharedP
     Shutdown();
     State=MoveTemp(Loaded);
     return true;
+}
+
+void FRubyAtlas::BindPassages(TFunctionRef<FString(int32)> Translate)
+{
+    if(!State)return;
+    int32 Filled=0;
+    for(int32 I=0;I<State->Citations.Num();++I)
+    {
+        auto& Row=State->Citations[I];
+        const FString Passage=Translate(I);
+        Row.EnglishHint=FString::Printf(TEXT("Ch. %d  ·  ¶%d"),Row.Chapter,Row.Number);
+        if(Passage.IsEmpty())continue;
+        Row.EnglishHint+=TEXT("   ")+RubyMap::Cut(Passage,37);
+        Row.Paragraph+=TEXT("|")+State->Fold(Passage);
+        ++Filled;
+    }
+    UE_LOG(LogTemp,Display,TEXT("HL_ATLAS_PASSAGES linked=%d all=%d"),Filled,State->Citations.Num());
 }
 
 void FRubyAtlas::Open(int32 Selection)

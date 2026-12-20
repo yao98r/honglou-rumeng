@@ -7,7 +7,8 @@
 
 **陳耀川（CHEN YAO CHUAN）　｜　星海奧拓 StarSea　｜　天河菁英超級聯盟**
 
-一人開發　／　Unreal Engine 5.9　／　正心中學數理實驗班高二
+一人開發　／　Unreal Engine 5.9　／　正心中學數理實驗班高二  
+**6.3 astra 助力**
 
 **歡迎各大專院校及國立故宮博物院洽詢**　[stu310111@shsh.tw](mailto:stu310111@shsh.tw)  
 **信箱勘誤**　我把大觀園的路標做進了遊戲，結果先把自己的信送錯了門。🥲  
@@ -107,6 +108,19 @@
 
 所以我先公開自己能授權的程式碼供大家閱讀。遊戲用到的引擎、字型、聲音模型和參考資料各有使用條件，我也不能替別人授權。之後會分批補上驗證過的內容。後續公開範圍和權限以當時的版本說明為準。
 
+## 這次更新，終於能邊走邊看風景了
+
+上次我走到園門口，光是把鏡頭調正，就已經很想坐下來喝杯茶。現在輕點 A、D 可以側移，按住就會跟著轉彎。按 F 循路時，想停下來看匾額，可以隨時轉動滑鼠。停手約兩秒，鏡頭再慢慢轉回去。
+
+| 在園裡想做的事 | 操作 |
+| --- | --- |
+| 把鏡頭轉回前方 | C、Home 或滑鼠中鍵 |
+| 暫時關掉或恢復自動跟隨 | X，會記住上次的選擇 |
+| 調整視角和轉頭速度 | T 開啟設定 |
+| 在輿圖選路、開始或暫停循路 | M 選路，F 啟停 |
+
+繁中純遊園版已在本機 Windows 封裝版測過。第一次測試漏掉了幾個按鍵，這次補測的經過寫在[開發手記](NOTES.md)。[查看本次測試和仍在製作的功能](UPDATES.md)。
+
 ## 目前可以走到哪裡
 
 | 內容 | 目前進度 |
@@ -180,6 +194,8 @@
 <a id="english"></a>
 ## A Dream of Red Mansions
 
+**A solo project by 陳耀川（CHEN YAO CHUAN） · With support from 6.3 astra**
+
 In Chapter 45, Baoyu is about to walk out into the autumn rain. Daiyu reaches for a glass lantern on a bookshelf. I wanted to be able to close the book at that moment, step outside Bamboo Lodge and find my own way home in the dark.
 
 I’m **陳耀川（CHEN YAO CHUAN）**, a student at Sacred Hearts High School (正心中學). This is my own one-person project. I use AI tools to help with programming, art, translation and audio. The game draws on the 120 chapters of the Chengjia edition. I use Qing architecture and everyday objects to interpret spaces the novel leaves open.
@@ -190,7 +206,9 @@ There’s a Chinese saying about offering a brick in the hope of getting jade in
 
 I’m still putting my learning portfolio together. Testing and uploads are ongoing. I want to show what went wrong, why I changed it and what happened on the next walk through the garden. I’m sharing selected source for reading while I assemble that record. Third-party assets have their own terms, and I can only grant rights I hold.
 
-The Traditional Chinese garden build has passed an initial local Windows playtest. Story films, seventeen playable perspectives, English voices, language switching and a parallel reader are in development. The next preview returns to Bamboo Lodge in the rain.
+The local Windows build of Free Roam now has an optional follow camera. Tap A or D to sidestep, or hold either key to turn. Look around with the mouse while following a route. Press C, Home or the middle mouse button to recenter. X toggles automatic tracking and T opens settings.
+
+The film sequences, seventeen character perspectives, English voices and parallel reader are still in development. See the [test notes](UPDATES.md#english) for the latest on what works.
 
 This repository is a **source snapshot for reading**. It omits the engine, editor tools, game assets, recordings, weights and Windows build. It cannot produce the full game on its own. See [the development journal](NOTES.md) and [the source guide](SOURCES.md).
 

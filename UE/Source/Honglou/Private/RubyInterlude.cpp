@@ -43,7 +43,8 @@ namespace RubySubtitles
 static const TArray<TSharedPtr<FJsonValue>>* Line(const FRubyJourney& J)
 {
     const TArray<TSharedPtr<FJsonValue>>* Found=nullptr;
-    if(!J.Reels || !J.Reels->TryGetArrayField(J.RollName(J.bBranch),Found) || !Found)return nullptr;
+    const auto& Active=(J.Pref.bEnglishSubs && J.ReelsEN)?J.ReelsEN:J.Reels;
+    if(!Active || !Active->TryGetArrayField(J.RollName(J.bBranch),Found) || !Found)return nullptr;
     for(const auto& V:*Found)
     {
         const auto& Seq=V->AsArray();

@@ -11,7 +11,7 @@ struct FRubyTale;
 class HONGLOU_API FRubyFolio final
 {
 public:
-    enum class EPage : uint8 { Front, Pause, Options, Help, About, Save, Load, Tours, Drama };
+    enum class EPage : uint8 { Front, Pause, Options, Help, About, Save, Load, Tours, Drama, Language };
     enum class EAction : uint8 { Back, Resume, Begin, Load, Front, Quit, Atlas, Reader, Photo, Tour };
 
     struct FContext

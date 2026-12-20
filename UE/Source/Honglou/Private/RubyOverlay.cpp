@@ -1,4 +1,5 @@
 #include "RubyJourney.h"
+#include "RubyLanguage.h"
 #include "RubyCompany.h"
 #include "HonglouGameMode.h"
 #include "RubyDoors.h"
@@ -63,10 +64,11 @@ struct FCanvas
         if (A>0. && B>0. && C.A>0.f)
             FSlateDrawElement::MakeBox(Out,L,At(X,Y,A,B),Brush?Brush:White,ESlateDrawEffect::None,C);
     }
-    void Type(const FString& S,double X,double Y,double A,double B,int32 Points,FLinearColor C,bool bBrush=false,int Justify=0)
+    void Type(const FString& Original,double X,double Y,double A,double B,int32 Points,FLinearColor C,bool bBrush=false,int Justify=0,bool Literal=false)
     {
+        const FString S=Literal?Original:RubyLex::Text(Original);
         if (S.IsEmpty() || A<1. || B<1. || C.A<=0.f) return;
-        const FSlateFontInfo Face=bBrush?FRubyTypography::Brush(Points):FRubyTypography::Text(Points);
+        const FSlateFontInfo Face=bBrush && !(Literal?J.Pref.bEnglishSubs:RubyLex::English())?FRubyTypography::Brush(Points):FRubyTypography::Text(Points);
         const auto Ext=RubyGlyphRun::Measure(S,Face);
         const double TW=std::max(1.,double(Ext.X)),TH=std::max(1.,double(Ext.Y));
         const double Fit=std::min({1.,(A-1.)/(TW+2.),(B-1.)/(TH+1.)});
@@ -217,7 +219,7 @@ struct FCanvas
         const double X=.5*W-368.,Y=H-121.;
         Panel(X,Y,736.,86.);
         Type(J.Place(),X+17.,Y+5.,268.,39.,23,Ivory,true,-1);
-        Type(FString::Printf(TEXT("細看　%.1f 倍　　滾輪調整　　F12 留景"),Ratio),X+295.,Y+8.,423.,34.,16,Tea,false,1);
+        Type((RubyLex::English()?FString::Printf(TEXT("Zoom %.1fx    Scroll to adjust    F12 Photo"),Ratio):FString::Printf(TEXT("細看　%.1f 倍　　滾輪調整　　F12 留景"),Ratio)),X+295.,Y+8.,423.,34.,16,Tea,false,1);
         FString Detail=TEXT("鬆開按鍵回到原視角，按 J 對照附近的原文。");
         if (J.Room>=J.PlaceCount && J.Literature.IsValid())
         {
@@ -312,7 +314,7 @@ struct FCanvas
             Line({C+R*7.f+F*4.f,C+F*12.f,C-R*7.f+F*4.f},Tea,3.1);
         }
         const double D=bDirect?J.Tale.Away:J.Nav.Remaining();
-        const FString Range=D>=1000.?FString::Printf(TEXT("%.2f 公里"),D*.001):FString::Printf(TEXT("%.0f 米"),D);
+        const FString Range=D>=1000.?(RubyLex::English()?FString::Printf(TEXT("%.2f km"),D*.001):FString::Printf(TEXT("%.2f 公里"),D*.001)):(RubyLex::English()?FString::Printf(TEXT("%.0f m"),D):FString::Printf(TEXT("%.0f 米"),D));
         Type(J.Label(bDirect?J.Tale.Beat().Site:J.Nav.Target().Id),X+73.,Y+6.,A-187.,36.,22,Ivory,true,-1);
         Type(Range,X+A-110.,Y+8.,95.,33.,16,Tea,false,1);
         const FString Prefix=bDirect?TEXT("方位　F 找路"):J.Nav.Following()?TEXT("循路中　F 停步"):TEXT("F 循路漫遊");
@@ -361,7 +363,7 @@ struct FCanvas
                 {
                     const double Range=bRoad?J.Nav.Remaining():D.Away;
                     if(!bRoad)Line+=TEXT("　直距");
-                    Line+=Range>=1000.?FString::Printf(TEXT("　%.2f 公里"),Range*.001):FString::Printf(TEXT("　%.0f 米"),Range);
+                    Line+=Range>=1000.?(RubyLex::English()?FString::Printf(TEXT("  %.2f km"),Range*.001):FString::Printf(TEXT("　%.2f 公里"),Range*.001)):(RubyLex::English()?FString::Printf(TEXT("  %.0f m"),Range):FString::Printf(TEXT("　%.0f 米"),Range));
                 }
             }
             Type(Line,Edge+13.,Top+49.,272.,31.,15,Ivory,false,-1);
@@ -391,8 +393,9 @@ struct FCanvas
         }
         if (J.bStats)
         {
-            const FString Stats=FString::Printf(TEXT("%.1f FPS　%d / %d 區　%.2f 公里　驛點 %d / %d"),
-                J.Fps,J.PC.Land->LoadedSectors(),J.PC.Land->TargetSectors(),J.Nav.State().DistanceKm,J.Unlocks,J.NumFast);
+            const FString Stats=(RubyLex::English()?FString::Printf(TEXT("%.1f FPS    %d / %d areas   %.2f km    Waypoints %d / %d"),
+                J.Fps,J.PC.Land->LoadedSectors(),J.PC.Land->TargetSectors(),J.Nav.State().DistanceKm,J.Unlocks,J.NumFast):FString::Printf(TEXT("%.1f FPS　%d / %d 區　%.2f 公里　驛點 %d / %d"),
+                J.Fps,J.PC.Land->LoadedSectors(),J.PC.Land->TargetSectors(),J.Nav.State().DistanceKm,J.Unlocks,J.NumFast));
             Panel(28.,H-61.,476.,34.);
             Type(Stats,36.,H-60.,460.,32.,14,Ivory);
         }
@@ -438,19 +441,35 @@ struct FCanvas
         Box(0.,0.,W,Bar,Colour(0x080f0d,.83f));
         Box(0.,H-H0,W,H0,Colour(0x080f0d,.87f));
         ++L;
-        const FString Heading=FString::Printf(TEXT("第 %d 回　·　%s　　%s"),B.Ch,*B.Title,
-            J.bBranch?TEXT("心語"):*J.Label(B.Site));
+        const FString Heading=(RubyLex::English()?FString::Printf(TEXT("Ch. %d · %s    %s"),B.Ch,*B.Title,
+            J.bBranch?TEXT("心語"):*J.Label(B.Site)):FString::Printf(TEXT("第 %d 回　·　%s　　%s"),B.Ch,*B.Title,
+            J.bBranch?TEXT("心語"):*J.Label(B.Site)));
         Type(Heading,30.,8.,W*.466-32.,Bar-16.,21,Tea,true,-1);
         FString Help=J.Company->bPaused?TEXT("空白鍵續播"):TEXT("空白鍵暫停");
         Help+=TEXT("　R 重看　Enter 略過");
         if(J.bChapterPlay)Help+=TEXT("　C 停止連播");
         else if(J.HasNextFilm())Help+=TEXT("　C 連播本回");
+        Help+=J.Pref.bEnglish?
+            (J.Pref.bEnglishSubs?TEXT("   U EN"):TEXT("   U ZH")):
+            (J.Pref.bEnglishSubs?TEXT("　U 英字"):TEXT("　U 中字"));
+        Help+=J.Pref.bEnglish?
+            (J.Pref.bEnglishSpeech?TEXT("   I EN"):TEXT("   I ZH")):
+            (J.Pref.bEnglishSpeech?TEXT("　I 英配"):TEXT("　I 中配"));
         Type(Help,W*.473,8.,W*.527-30.,Bar-16.,16,J.bChapterPlay?Tea:Ivory,false,1);
         const auto Word=J.Lyric();
         if (!Word.IsEmpty())
         {
-            Type(J.FilmWho(),W*.042,H-H0+6.,W*.148,H0-16.,19,Tea,true);
-            Type(Word,W*.195,H-H0+7.,W*.765,H0-18.,24,Ivory,false,-1);
+            Type(J.FilmWho(),W*.042,H-H0+6.,W*.148,H0-16.,19,Tea,true,0,true);
+            if(J.Pref.bEnglishSubs && Word.Len()>53)
+            {
+                TArray<FString> Phrases;
+                int32 Points=22;
+                RubyLex::Split(Word,W*.765,2,Points,Phrases);
+                const double LineHeight=(H0-14.)/FMath::Max(1,Phrases.Num());
+                for(int32 N=0;N<Phrases.Num();++N)
+                    Type(Phrases[N],W*.195,H-H0+5.+LineHeight*N,W*.765,LineHeight,Points,Ivory,false,-1,true);
+            }
+            else Type(Word,W*.195,H-H0+7.,W*.765,H0-18.,24,Ivory,false,-1,true);
         }
         if(J.Company->bPaused)
         {

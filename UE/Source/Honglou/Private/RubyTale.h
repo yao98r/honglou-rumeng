@@ -48,6 +48,13 @@ struct FRubyTale
     };
     TArray<FPlayer> Players;
     TArray<FBody> Bodies;
+    TArray<FPlayer> OtherPlayers;
+    TArray<FPart> OtherChapters;
+    TArray<FBeat> OtherBeats;
+    bool bEnglish=false;
+    bool LoadEnglish(const TSharedPtr<FJsonObject>& Doc);
+    void Language(bool bWanted);
+    const FBeat& Original(int32 I) const {return bEnglish?OtherBeats[I]:Beats[I];}
     TArray<FPart> Chapters;
     TArray<FBeat> Beats;
     TArray<TArray<int32>> Tracks;

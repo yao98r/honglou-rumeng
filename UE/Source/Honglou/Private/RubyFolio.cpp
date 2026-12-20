@@ -1,4 +1,5 @@
 #include "RubyFolio.h"
+#include "RubyLanguage.h"
 #include "RubyTale.h"
 
 #include "RubyCabinet.h"
@@ -78,13 +79,13 @@ namespace RubyMenu
     enum class EOp : int32
     {
         None,Back,Open,Begin,Continue,Resume,Quit,Front,Atlas,Reader,Photo,
-        Scene,Slot,TourIndex,TourStart,Option,Slider,Reset,Confirm,Cancel,Drama
+        Scene,Slot,TourIndex,TourStart,Option,Slider,Reset,Confirm,Cancel,Drama,Language
     };
     enum class EPrompt : int32 { None,Quit,Front,Begin,Overwrite,Load,Reset };
     enum class ESetting : int32
     {
         Hour,Climate,Clock,Quality,Cap,Fov,Sensitivity,Sway,Master,Music,Ambient,FX,Narration,Dialogue,
-        Fullscreen,Reverse,Minimap,Guide,Hud,Subtitles
+        Interface,Speech,Caption,VolumeLanguage,Fullscreen,Reverse,Minimap,Guide,Hud,Subtitles,AutoCamera
     };
     struct FCommand
     {
@@ -150,8 +151,13 @@ namespace RubyMenu
             case ESetting::Clock:P.bAmbientClock=Value!=0;break;
             case ESetting::Quality:P.Quality=Value;break;
             case ESetting::Cap:P.Cap=Value;break;
+            case ESetting::Interface:P.bEnglish=Value!=0;break;
+            case ESetting::Speech:P.bEnglishSpeech=Value!=0;break;
+            case ESetting::Caption:P.bEnglishSubs=Value!=0;break;
+            case ESetting::VolumeLanguage:P.BookLanguage=FMath::Clamp(Value,0,2);break;
             case ESetting::Fullscreen:P.bFullscreen=Value!=0;break;
             case ESetting::Reverse:P.bReverse=Value!=0;break;
+            case ESetting::AutoCamera:P.bAssistCamera=Value!=0;break;
             case ESetting::Minimap:P.bMinimap=Value!=0;break;
             case ESetting::Guide:P.bGuide=Value!=0;break;
             case ESetting::Hud:P.bHud=Value!=0;break;
@@ -391,6 +397,15 @@ namespace RubyMenu
             if (C.Op!=EOp::Scene && C.Op!=EOp::Quit) { S.Sound(C.Op==EOp::Open ? TEXT("page") : TEXT("mark")); }
             switch (C.Op)
             {
+                case EOp::Language:{
+                    auto& V=S.Cabinet->Settings;
+                    V.bEnglish=!V.bEnglish;
+                    V.bEnglishSubs=V.bEnglishSpeech=V.bEnglish;
+                    if(V.BookLanguage!=2)V.BookLanguage=V.bEnglish?1:0;
+                    S.Apply(true);
+                    S.Refresh();
+                    break;
+                }
                 case EOp::Drama:if(S.Host->OnDrama)S.Host->OnDrama(C.Arg,C.Choice);break;
                 case EOp::Open:Push(static_cast<EPage>(C.Arg));break;
                 case EOp::Begin:
@@ -503,11 +518,12 @@ namespace RubyMenu
             FSlateDrawElement::MakeRotatedBox(Elements,Layer,At({X-D,Y-D,D*2.,D*2.}),White,ESlateDrawEffect::None,
                 .78539816f,TOptional<FVector2f>(),FSlateDrawElement::ERotationSpace::RelativeToElement,C);
         }
-        void Text(FBoxArea R,const FString& Value,int32 Points,FLinearColor C,bool bBrush=false,
+        void Text(FBoxArea R,const FString& SourceValue,int32 Points,FLinearColor C,bool bBrush=false,
                   EJustify Justify=EJustify::Center)
         {
+            const FString Value=RubyLex::Text(SourceValue);
             if (Value.IsEmpty() || R.W<=0. || R.H<=0.) { return; }
-            const FSlateFontInfo Face=bBrush ? FRubyTypography::Brush(Points) : FRubyTypography::Text(Points);
+            const FSlateFontInfo Face=bBrush && !RubyLex::English() ? FRubyTypography::Brush(Points) : FRubyTypography::Text(Points);
             const auto Size=RubyGlyphRun::Measure(Value,Face);
             const double TW=std::max(1.,static_cast<double>(Size.X)),TH=std::max(1.,static_cast<double>(Size.Y));
             const double Fit=std::min({1.,R.W/(TW+2.),R.H/(TH+1.)});
@@ -539,6 +555,16 @@ namespace RubyMenu
         void Paragraph(FBoxArea R,const FString& T,int32 Size,FLinearColor C,int32 Lines,bool bCenter=false)
         {
             if (T.IsEmpty() || Lines<1) { return; }
+            if(RubyLex::English())
+            {
+                TArray<FString> Parts;
+                RubyLex::Split(RubyLex::Text(T),R.W,Lines,Size,Parts);
+                const double Gap=FMath::Min(R.H/FMath::Max(Parts.Num(),1),Size*1.86);
+                const double Base=R.Y+(bCenter?(R.H-Gap*Parts.Num())*.5:0.);
+                for(int32 I=0;I<Parts.Num();++I)
+                    P.Text({R.X,Base+Gap*I,R.W,Gap},Parts[I],Size,C,false,bCenter?EJustify::Center:EJustify::Left);
+                return;
+            }
             const int32 Cols=std::max(1,static_cast<int32>(R.W/(Size*1.38)));
             int32 First=0;
             const double Step=R.H/Lines;
@@ -673,6 +699,7 @@ namespace RubyMenu
             Item(TEXT("離開遊戲"),EOp::Quit);
             P.Rule(X-132,Y+843,264,Gold);
             P.Text({X-170,Y+851,340,35},TEXT("紅樓夢　·　程甲本一百二十回"),14,Paper);
+            RightBadge({P.W-510,31,163,46},RubyLex::English()?TEXT("繁體中文   L"):TEXT("English   L"),{EOp::Language});
             RightBadge({P.W-334,31,140,46},TEXT("凡例與署名"),FCommand::Open(EPage::About));
             RightBadge({P.W-181,31,143,46},TEXT("操作　F1"),FCommand::Open(EPage::Help));
             const FBoxArea Scene{P.W-358,P.H-114,320,77};
@@ -713,8 +740,9 @@ namespace RubyMenu
             Item(TEXT("回到卷首"),{EOp::Front});
             Item(TEXT("離開遊戲"),{EOp::Quit});
             P.Rule(X-165,Y+835,330,Gold);
-            P.Text({X-194,Y+847,388,39},FString::Printf(TEXT("已訪驛點　%d / %d　　行走 %.2f 公里"),
-                S.Known,S.Fast.Num(),S.Snapshot.Km),15,Leaf);
+            P.Text({X-194,Y+847,388,39},(RubyLex::English()?FString::Printf(TEXT("Waypoints %d / %d     Walked %.2f km"),
+                S.Known,S.Fast.Num(),S.Snapshot.Km):FString::Printf(TEXT("已訪驛點　%d / %d　　行走 %.2f 公里"),
+                S.Known,S.Fast.Num(),S.Snapshot.Km)),15,Leaf);
         }
 
 
@@ -776,21 +804,49 @@ namespace RubyMenu
             const FToggle Items[]={{ESetting::Fullscreen,TEXT("全螢幕"),A.bFullscreen},
                 {ESetting::Reverse,TEXT("反轉上下"),A.bReverse},{ESetting::Minimap,TEXT("小地圖"),A.bMinimap},
                 {ESetting::Guide,TEXT("步行指引"),A.bGuide},{ESetting::Hud,TEXT("遊園介面"),A.bHud},
-                {ESetting::Subtitles,TEXT("地點提示"),A.bSubtitles}};
+                {ESetting::Subtitles,TEXT("地點提示"),A.bSubtitles},
+                {ESetting::AutoCamera,TEXT("自動視角"),A.bAssistCamera}};
             const double Pitch=(W+8.)/3.;
             for (int32 I=0; I<static_cast<int32>(UE_ARRAY_COUNT(Items)); ++I)
             {
                 const FToggle& V=Items[I];
                 const FString Label=FString(V.Caption)+(V.bOn?TEXT("　開"):TEXT("　關"));
-                Button({X+Pitch*(I%3),Y+583+(I/3)*50.,Pitch-8.,H},Label,FCommand::Set(V.Key,V.bOn?0:1),V.bOn?1:0);
+                Button({X+Pitch*(I%3),Y+576+(I/3)*45.,Pitch-8.,H},Label,FCommand::Set(V.Key,V.bOn?0:1),V.bOn?1:0);
             }
-            P.Rule(X,Y+695,W,Brass);
+            Button({X+Pitch,Y+666,Pitch-8.,H},A.bEnglish?TEXT("繁體中文   L"):TEXT("English   L"),{EOp::Language});
+            Button({X+2.*Pitch,Y+666,Pitch-8.,H},A.bEnglish?TEXT("Languages"):TEXT("語言設定"),FCommand::Open(EPage::Language),2);
+            P.Rule(X,Y+716,W,Brass);
             Button({X,R.Base()-90,169.,52.},TEXT("還原預設"),{EOp::Reset});
             Button({X+W-169.,R.Base()-90,169.,52.},TEXT("完成"),{EOp::Back,1},2,true,20,true);
             const FString Notice=S.Status.IsEmpty()?FString(TEXT("選中滑桿後可用左右鍵微調")):S.Status;
             P.Text({X+178,R.Base()-90,W-356.,52.},Notice,14,S.Status.IsEmpty()?Muted:Red);
         }
 
+        void Language()
+        {
+            Veil(.42f);
+            const auto& A=S.Cabinet->Settings;
+            const bool EN=A.bEnglish,Drama=S.Host->Tale!=nullptr;
+            const FBoxArea R=Center(910.,Drama?620.:488.);
+            Frame(R,EN?TEXT("Languages"):TEXT("語言設定"),EN?TEXT("Saved on this device"):TEXT("偏好儲存在本機"));
+            const double X=R.X+58,Y=R.Y+138,W=R.W-116,H=54.;
+            const TCHAR* const Two[]={TEXT("繁體中文"),TEXT("English")};
+            const TCHAR* const Three[]={TEXT("繁體中文"),TEXT("English"),EN?TEXT("Parallel"):TEXT("中英對讀")};
+            Choices({X,Y,W,H},EN?TEXT("Interface"):TEXT("介面"),ESetting::Interface,Two,A.bEnglish?1:0);
+            Choices({X,Y+74,W,H},EN?TEXT("Novel"):TEXT("原著"),ESetting::VolumeLanguage,Three,A.BookLanguage);
+            if(Drama)
+            {
+                Choices({X,Y+148,W,H},EN?TEXT("Subtitles"):TEXT("影片字幕"),ESetting::Caption,Two,A.bEnglishSubs?1:0);
+                Choices({X,Y+222,W,H},EN?TEXT("Voices"):TEXT("影片配音"),ESetting::Speech,Two,A.bEnglishSpeech?1:0);
+            }
+            P.Rule(X,R.Base()-174,W,Brass);
+            Left({X,R.Base()-159,W,39},EN?TEXT("L switches languages together. B changes the reading layout."):
+                TEXT("L 一鍵切換整體語言。閱讀全文時，按 B 切換原文、英譯與對讀。"),16,Muted);
+            if(Drama)Left({X,R.Base()-120,W,38},EN?TEXT("During films, U changes subtitles and I changes voices."):
+                TEXT("影片播放中，按 U 只切換字幕，按 I 只切換配音。"),16,Muted);
+            Button({R.Right()-216.,R.Base()-74,164.,46.},TEXT("完成"),{EOp::Back,1},2,true,18,true);
+            if(!S.Status.IsEmpty())Left({X,R.Base()-74,W-188.,46.},S.Status,15,Red);
+        }
         void Help()
         {
             Veil();
@@ -798,14 +854,14 @@ namespace RubyMenu
             Frame(R,TEXT("遊園指南"),TEXT("初次進園，順著水聲走到沁芳亭"));
             struct FHint { const TCHAR* Key;const TCHAR* Caption; };
             static const FHint Hints[]={
-                {TEXT("W A S D"),TEXT("向前、左移、後退、右移。按住 Shift 快走。")},
-                {TEXT("滑鼠 ／ Q"),TEXT("移動滑鼠或按方向鍵環視。按住 Q 或右鍵細看，滾輪調整遠近。")},
+                {TEXT("W A S D"),TEXT("移動，Shift 快走。按住 A 或 D 自動轉向，輕點側移。")},
+                {TEXT("滑鼠 ／ Q"),TEXT("滑鼠或方向鍵環視。Q 或右鍵細看，滾輪調遠近。")},
                 {TEXT("E"),TEXT("對準門窗即可開合。靠近長凳坐下，再按一次起身。")},
                 {TEXT("M"),TEXT("展開輿圖。拖曳移圖，滾輪縮放，Tab 換層，Esc 收圖。")},
                 {TEXT("F"),TEXT("選好路線後循路漫遊。再按一次或移動便會停步。")},
                 {TEXT("G ／ H"),TEXT("分別收起步行指引或所有介面，再按一次恢復。")},
                 {TEXT("J"),TEXT("查閱附近的原文、詩詞與器用紀錄。書冊內按 F 檢索。")},
-                {TEXT("T"),TEXT("變更時辰、季節、音量、畫質與視角。")},
+                {TEXT("C ／ X"),TEXT("C 或滑鼠中鍵回正，X 開關自動視角。按 T 調整設定。")},
                 {TEXT("P ／ F12"),TEXT("留景模式可用滾輪調視角。F12 可保存無字畫面。")},
                 {TEXT("F5 ／ F6 ／ F9"),TEXT("寫入自動記錄、開啟手動存檔、讀取存檔。")},
                 {TEXT("Esc ／ F1 ／ F11"),TEXT("開啟遊園選單或返回上一頁。F1 查看本頁，F11 切換全螢幕。")}
@@ -874,7 +930,7 @@ namespace RubyMenu
                 {
                     Left({X,Row.Y+9,W,44},H.Name.IsEmpty()?H.District:H.Name,23,FG,true);
                     const FString Caption=H.District+(H.Level>0?TEXT("　樓上　"):TEXT("　地面　"))+
-                        Time(H.Hour,H.Climate)+FString::Printf(TEXT("　%.2f 公里"),H.Km);
+                        Time(H.Hour,H.Climate)+(RubyLex::English()?FString::Printf(TEXT("  %.2f km"),H.Km):FString::Printf(TEXT("　%.2f 公里"),H.Km));
                     Left({X,Row.Y+50,W,31},Caption,15,Sub);
                     const FString Source=H.bBackup ? TEXT("從備援讀取　") : (H.bTemporary ? TEXT("暫存復原　") : (H.bLegacy ? TEXT("舊版存卷　"):TEXT("")));
                     Left({X,Row.Y+83,W,32},Source+H.Date,14,Sub);
@@ -917,7 +973,7 @@ namespace RubyMenu
             const FTrip& T=S.Trips[S.Tour];
             const double Start=X+373,Width=R.Right()-Start-59;
             Left({Start,Y,Width-153,56},T.Title,31,Pine,true);
-            const FString Count=FString::Printf(TEXT("共 %d 站"),T.Stops.Num());
+            const FString Count=(RubyLex::English()?FString::Printf(TEXT("%d stops"),T.Stops.Num()):FString::Printf(TEXT("共 %d 站"),T.Stops.Num()));
             P.Text({Start+Width-140,Y+9,140,39},Count,16,Red,false,EJustify::Right);
             Left({Start,Y+67,Width,49},T.Description,16);
             P.Rule(Start,Y+137,Width);
@@ -998,6 +1054,7 @@ namespace RubyMenu
                 case EPage::Drama:Drama();break;
                 case EPage::Front:Front();break;
                 case EPage::Pause:Pause();break;
+                case EPage::Language:Language();break;
                 case EPage::Options:Options();break;
                 case EPage::Help:Help();break;
                 case EPage::About:About();break;
@@ -1054,6 +1111,7 @@ namespace RubyMenu
             if (!State || !State->Host || !State->Cabinet) { return false; }
             auto& S=*State;
             if (Key==EKeys::Escape) { Execute({EOp::Back}); return true; }
+            if(Key==EKeys::L && S.Prompt==EPrompt::None) { Execute({EOp::Language});return true; }
             if (S.Prompt==EPrompt::None && S.Page==EPage::Drama && S.Host->OnScriptKey &&
                 (Hot.Op==EOp::None || (Key!=EKeys::Enter && Key!=EKeys::SpaceBar)) && S.Host->OnScriptKey(Key)) return true;
             if (S.Prompt==EPrompt::None && S.Page==EPage::Front && (Key==EKeys::Two || Key==EKeys::NumPadTwo))

@@ -1,4 +1,5 @@
 #include "RubyJourney.h"
+#include "RubyLanguage.h"
 #include "RubyCompany.h"
 #include "HonglouGameMode.h"
 #include "RubyDoors.h"
@@ -81,6 +82,11 @@ void FRubyJourney::Begin()
         if (FParse::Value(FCommandLine::Get(),TEXT("-RubyQuality="),Q))
             Pref.Quality=FMath::Clamp(Q,0,3);
     }
+    if(bTesting && FParse::Param(FCommandLine::Get(),TEXT("RubyEnglish")))
+    {
+        Pref.bEnglish=Pref.bEnglishSpeech=Pref.bEnglishSubs=true;
+        Pref.BookLanguage=1;
+    }
     bFirstRun=Cabinet.bFirst;
     const bool bFonts=FRubyTypography::Initialize(FontDir);
     if (UGameViewportClient* Viewport=PC.GetWorld()->GetGameViewport())
@@ -142,14 +148,22 @@ void FRubyJourney::AdvanceSetup()
         break;
     case 5:
     {
+        TSharedPtr<FJsonObject> Terms;
+        if(!RubyPlayer::Read(DataDir/TEXT("GlossaryEN.json"),Terms) || !RubyLex::Install(Terms))
+        {Fail(TEXT("Could not load the local language files."));return;}
+        RubyLex::SetEnglish(Pref.bEnglish);
         TSharedPtr<FJsonObject> Doc,CastData;
+        TSharedPtr<FJsonObject> English;
         if(!RubyPlayer::Read(DataDir/TEXT("RedThreads.json"),Doc) ||
            !RubyPlayer::Read(DataDir/TEXT("Costume.json"),CastData) ||
-           !Tale.Bind(Doc,CastData,*this) || !PrepareCast())
+           !Tale.Bind(Doc,CastData,*this) ||
+           !RubyPlayer::Read(DataDir/TEXT("RedThreadsEN.json"),English) || !Tale.LoadEnglish(English) ||
+           !RubyPlayer::Read(DataDir/TEXT("ReelsEN.json"),ReelsEN) || !PrepareCast())
         {Fail(TEXT("情榜、人物或章回書證未能通過核對。"));return;}
         if (!Atlas.Initialize(Garden,Plan,Literature) || !Reader.Initialize(DataDir,FontDir) ||
             !Folio.Initialize(Cabinet,Garden))
         {Fail(TEXT("輿圖、原文或遊園選單未能展開。"));return;}
+        Atlas.BindPassages([this](int32 I){return Reader.EnglishPassage(I);});
         Connect();
         Apply(true);
         ++Stage;
@@ -178,6 +192,8 @@ void FRubyJourney::Connect()
     Atlas.OnClosed=[this](){PanelClosed();};
     Atlas.OnRead=[this](int32 I){ReturnSite=I;Book(I);ReturnMode=EMode::Atlas;};
     Atlas.OnTours=[this](){Shell(EPage::Tours);ReturnMode=EMode::Atlas;};
+    Reader.BookMode=[this](){return Pref.BookLanguage;};
+    Reader.SwitchBook=[this](int32 Which){Pref.BookLanguage=FMath::Clamp(Which,0,2);Cabinet.SaveSettings();};
     Reader.OnClosed=[this](){PanelClosed();};
     Reader.OnLocationSelected=[this](int32 I){Map(I);};
     Folio.GetContext=[this]()
@@ -204,9 +220,32 @@ void FRubyJourney::Connect()
     Folio.OnSound=[this](const FString& What){Cue(What);};
 }
 
+void FRubyJourney::SetLanguage(bool bAll)
+{
+    if(bAll)
+    {
+        Pref.bEnglish=!Pref.bEnglish;
+        Pref.bEnglishSpeech=Pref.bEnglishSubs=Pref.bEnglish;
+        if(Pref.BookLanguage!=2)Pref.BookLanguage=Pref.bEnglish?1:0;
+    }
+    RubyLex::SetEnglish(Pref.bEnglish);
+    Tale.Language(Pref.bEnglish);
+    if(bLastSpeech!=Pref.bEnglishSpeech)
+    {
+        if(Company && !Company->Current.IsEmpty())Company->ChangeVoice();
+        bLastSpeech=Pref.bEnglishSpeech;
+    }
+    if(bAll)
+    {
+        Cabinet.SaveSettings();
+        if(Folio.IsOpen())Folio.Refresh();
+        if(bPlaying())Message(Pref.bEnglish?TEXT("English    L  /  繁體中文"):TEXT("繁體中文    L  /  English"),2.);
+    }
+}
 void FRubyJourney::Apply(bool bInit)
 {
     Pref.Clamp();
+    SetLanguage(false);
     PC.Air->SetQuality(Pref.Quality);
     PC.Doors->SetQuality(Pref.Quality);
     PC.Air->ConfigureSound(float(Pref.Master),float(Pref.Music),float(Pref.Ambient),float(Pref.FX));
@@ -350,6 +389,7 @@ void FRubyJourney::Gate(EMode After,bool bSave)
     HidePanels();
     if(Company)Company->Show(false);
     ChaseCm=-1.;ShoulderCm=0.;
+    Nav.CameraMode(false,false,false);
     bWaitSave=bSave;
     Pending=After;
     Mode=EMode::Loading;
@@ -452,6 +492,7 @@ void FRubyJourney::Resume(bool bPhoto)
     Cursor(false);
     SetLens(Pref.Fov);
     Desired=Lens;
+    Nav.CameraMode(!bPhoto && !PC.Doors->IsSeated(),Pref.bAssistCamera,bInside);
     if (bPhoto)
     {
         if (Nav.Following()) Nav.Follow(false);
@@ -727,6 +768,7 @@ void FRubyJourney::Press(FKey K)
         return;
     }
     if (bShutdown || Mode==EMode::Loading || Mode==EMode::Stopping) return;
+    if(K==EKeys::L && (Mode==EMode::Film || bPlaying())){SetLanguage(true);return;}
     if (K==EKeys::F11)
     {
         Pref.bFullscreen=!Pref.bFullscreen;
@@ -736,6 +778,8 @@ void FRubyJourney::Press(FKey K)
     }
     if (Mode==EMode::Film)
     {
+        if(K==EKeys::U){Pref.bEnglishSubs=!Pref.bEnglishSubs;Cabinet.SaveSettings();return;}
+        if(K==EKeys::I){Pref.bEnglishSpeech=!Pref.bEnglishSpeech;SetLanguage(false);Cabinet.SaveSettings();return;}
         if(K==EKeys::Escape || K==EKeys::Enter)EndFilm();
         else if(Company && (K==EKeys::SpaceBar || K==EKeys::LeftMouseButton))Company->Pause();
         else if(K==EKeys::R && Company){if(!PlayRoll(false))EndFilm();}
@@ -746,7 +790,9 @@ void FRubyJourney::Press(FKey K)
         }
         return;
     }
-    if (!bPlaying() || !bStarted || BlockInput>.12) return;
+    if (!bPlaying() || !bStarted) return;
+    const bool bCameraKey=Mode==EMode::Walk && (K==EKeys::C || K==EKeys::MiddleMouseButton || K==EKeys::Home || K==EKeys::X);
+    if (BlockInput>.12 && !bCameraKey) return;
     if (K==EKeys::MouseScrollUp || K==EKeys::MouseScrollDown)
     {
         const double Step=K==EKeys::MouseScrollDown?1.:-1.;
@@ -789,6 +835,22 @@ void FRubyJourney::Press(FKey K)
     {
         if (PC.Doors->Interact(Nav)) bDirty=true;
         else if (K==EKeys::E) Message(PC.Doors->Prompt().IsEmpty()?TEXT("靠近門窗或坐具，再對準它。"):TEXT("稍退半步，讓門扇合上。"));
+    }
+    else if (K==EKeys::C || K==EKeys::MiddleMouseButton || K==EKeys::Home)
+    {
+        if (!bZoom && !PC.Doors->IsSeated())
+        {
+            Nav.CameraMode(true,Pref.bAssistCamera,bInside);
+            Nav.CentreView();
+            Message(TEXT("視角回正"),1.1);
+        }
+    }
+    else if (K==EKeys::X)
+    {
+        Pref.bAssistCamera=!Pref.bAssistCamera;
+        Nav.CameraMode(!bZoom && !PC.Doors->IsSeated(),Pref.bAssistCamera,bInside);
+        Cabinet.SaveSettings();
+        Message(Pref.bAssistCamera?TEXT("自動視角　開　　C 回正"):TEXT("自動視角　關　　X 恢復跟隨"),2.2);
     }
     else if (K==EKeys::H)
     {
@@ -850,6 +912,7 @@ void FRubyJourney::Wander(float Dt)
     const double Mult=(.000515+.00356*Pref.Sensitivity)*Precision;
     const double Horizontal=(int(Held(EKeys::Right))-int(Held(EKeys::Left)))*Dt*1.76*Precision;
     const double Vertical=(int(Held(EKeys::Down))-int(Held(EKeys::Up)))*Dt*1.32*Precision;
+    Nav.CameraMode(!bPhoto && !bZoom && !PC.Doors->IsSeated(),Pref.bAssistCamera,bInside);
     Nav.Look(DX*Mult+Horizontal,DY*Mult*(Pref.bReverse?1.:-1.)+Vertical);
     const double Forward=int(Held(EKeys::W))-int(Held(EKeys::S));
     const double Right=int(Held(EKeys::D))-int(Held(EKeys::A));
@@ -987,6 +1050,15 @@ bool FRubyJourney::Chase(float Dt,double Anchor,bool WithActor)
         const FVector Q=Aim+Back*Dist;
         if (!Clear(Q) || !Clear(Q-Rim) || !Clear(Q+Rim))break;
         Arm=Dist;
+    }
+    if (Pref.bAssistCamera && Pose.Moving && !WithActor)
+    {
+        // A side post can pass very close just before a doorway. Centre first
+        // and tighten the boom in advance without moving the traveller.
+        const FVector Probe=FRotator(0.,Yaw,0.).Vector()*52.;
+        const FVector Edge=Rim*5.2;
+        if (!Clear(Aim+Probe+Edge) || !Clear(Aim+Probe-Edge))
+            Arm=FMath::Min(Arm,bInside?170.:228.);
     }
     if(Arm<Normal)Arm=FMath::Max(0.,Arm-11.);
     if(ChaseCm<0. || Dt<=0. || Arm<=ChaseCm)ChaseCm=Arm;

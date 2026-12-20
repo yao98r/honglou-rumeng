@@ -1,4 +1,5 @@
 #include "RubyTale.h"
+#include "RubyLanguage.h"
 #include "RubyJourney.h"
 #include "Dom/JsonObject.h"
 #include "RubyCabinet.h"
@@ -158,13 +159,13 @@ void FRubyTale::Close()
 void FRubyTale::RestoreShot(){Angle=0.;bLongShot=false;}
 FString FRubyTale::TrackName(int32 Index) const
 {
-    return Index>0 && Players.IsValidIndex(Index)?Players[Index].Name:FString(TEXT("章回全本"));
+    return Index>0 && Players.IsValidIndex(Index)?Players[Index].Name:RubyLex::Text(TEXT("章回全本"));
 }
 FString FRubyTale::CurrentTitle() const
 {
     if (!Active())return FString();
     const auto& B=Beat();
-    return FString::Printf(TEXT("第%d回　%s"),B.Ch,*B.Title);
+    return bEnglish?FString::Printf(TEXT("Ch. %d   %s"),B.Ch,*B.Title):FString::Printf(TEXT("第%d回　%s"),B.Ch,*B.Title);
 }
 FString FRubyTale::ActionName() const
 {
@@ -185,8 +186,9 @@ void FRubyTale::Record(FRubyEntry& E) const
     E.Route=Route;E.bOverShoulder=bOverShoulder;
     if (!Active())return;
     E.Beat=Beat().Key;E.Actor=Actor;E.Phase=Phase;
-    E.Name=CurrentTitle()+TEXT("　")+E.Name;
-    E.District=TrackName(Route)+TEXT("　")+E.District;
+    const FBeat& Origin=Original(Id());
+    E.Name=FString::Printf(TEXT("第%d回　%s"),Origin.Ch,*Origin.Title)+TEXT("　")+E.Name;
+    E.District=(Route?(bEnglish?OtherPlayers[Route].Name:Players[Route].Name):FString(TEXT("章回全本")))+TEXT("　")+E.District;
 }
 bool FRubyTale::Restore(const FRubyEntry& E,bool bApply)
 {
@@ -246,5 +248,66 @@ int32 FRubyTale::DressOf(int32 Person) const
         if(Person==5) Picked=38;
     }
     return Bodies.IsValidIndex(Picked) && Bodies[Picked].Person==Person ? Picked:Person;
+}
+
+
+bool FRubyTale::LoadEnglish(const TSharedPtr<FJsonObject>& Doc)
+{
+    using namespace RubyTaleData;
+    if(!Doc || bEnglish || I(Doc,TEXT("version"))!=1 || Players.Num()!=18 || Chapters.Num()!=120)return false;
+    const auto& People=List(Doc,TEXT("cast"));
+    const auto& Parts=List(Doc,TEXT("chapters"));
+    const auto& Scenes=List(Doc,TEXT("beats"));
+    if(People.Num()+1!=Players.Num() || Parts.Num()!=Chapters.Num() || Scenes.Num()!=Beats.Num())return false;
+    auto P=Players;auto H=Chapters;auto V=Beats;
+    P[0].Name=TEXT("Narrator");P[0].Byname=TEXT("Full Story");
+    for(int32 K=1;K<P.Num();++K)
+    {
+        const auto O=People[K-1]->AsObject();
+        if(I(O,TEXT("id"))!=K)return false;
+        auto& A=P[K];
+        A.Name=T(O,TEXT("name"));A.Byname=T(O,TEXT("byname"));A.Token=T(O,TEXT("token"));A.Invitation=T(O,TEXT("invitation"));
+        if(A.Name.IsEmpty() || A.Invitation.IsEmpty())return false;
+    }
+    for(int32 K=0;K<H.Num();++K)
+    {
+        const auto O=Parts[K]->AsObject();
+        if(I(O,TEXT("n"))!=K+1 || I(O,TEXT("first"))!=H[K].First || I(O,TEXT("count"))!=H[K].Count)return false;
+        H[K].Title=T(O,TEXT("title"));H[K].Lead=T(O,TEXT("lead"));
+        if(H[K].Title.IsEmpty())return false;
+    }
+    for(int32 K=0;K<V.Num();++K)
+    {
+        const auto O=Scenes[K]->AsObject();
+        auto& B=V[K];
+        if(T(O,TEXT("key"))!=B.Key || I(O,TEXT("offset"))!=B.Offset || I(O,TEXT("units"))!=B.Units ||
+           I(O,TEXT("site"))!=B.Site || T(O,TEXT("location"))!=B.Location || I(O,TEXT("n"))!=B.Ch ||
+           I(O,TEXT("ordinal"))!=B.Ordinal)return false;
+        // Speaker is a canonical cast key. Translate it at the display boundary.
+        B.Title=T(O,TEXT("title"));B.Setup=T(O,TEXT("setup"));B.Quote=T(O,TEXT("quote"));
+        B.After=T(O,TEXT("after"));B.Cue=T(O,TEXT("cue"));B.Limit=T(O,TEXT("limit"));B.Note=T(O,TEXT("note"));
+        if(B.Title.IsEmpty() || B.Quote.IsEmpty())return false;
+        const auto& R=List(O,TEXT("roles"));
+        if(R.Num()!=B.Roles.Num())return false;
+        for(int32 J=0;J<R.Num();++J)
+        {
+            auto Q=R[J]->AsObject();
+            FVoice& Role=B.Roles[J];
+            if(I(Q,TEXT("id"))!=Role.Id)return false;
+            Role.Want=T(Q,TEXT("want"));Role.Act=T(Q,TEXT("act"));Role.Reply=T(Q,TEXT("voice"));
+            if(Role.Reply.IsEmpty()||Role.Act.IsEmpty()||Role.Want.IsEmpty())return false;
+        }
+    }
+    OtherPlayers=MoveTemp(P); OtherChapters=MoveTemp(H); OtherBeats=MoveTemp(V);
+    UE_LOG(LogTemp,Display,TEXT("HL_EN_BOUND chapters=%d scenes=%d"),OtherChapters.Num(),OtherBeats.Num());
+    return true;
+}
+void FRubyTale::Language(bool bWanted)
+{
+    if(bEnglish==bWanted || OtherBeats.IsEmpty())return;
+    Swap(Players,OtherPlayers);
+    Swap(Chapters,OtherChapters);
+    Swap(Beats,OtherBeats);
+    bEnglish=bWanted;
 }
 

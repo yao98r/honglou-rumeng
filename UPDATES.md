@@ -3,6 +3,15 @@
 **陳耀川（CHEN YAO CHUAN）　｜　星海奧拓 StarSea　｜　天河菁英超級聯盟**  
 [遊戲企劃](ROADMAP.md)　·　[開發手記](NOTES.md)　·　[現行引用規則](LICENSE.md)　·　[English](#english)
 
+## 2026 年 12 月 20 日　自動視角與中英對讀
+
+**陳耀川（CHEN YAO CHUAN）開發，6.3 astra 助力。**
+
+- **遊園版**　鏡頭預設跟隨。走進室內時會貼近人影。按 C、Home 或滑鼠中鍵回正，按 X 切換自動視角，T 進入設定。循路時可用滑鼠環顧，停手約 2.25 秒後再跟回路線。
+- **這次怎麼驗證**　第一次測試直接執行鏡頭動作，漏查了按鍵連接。修正後，在 Windows 封裝版透過 UE5 玩家輸入系統送出按鍵事件，實走園門至吳貴住處，檢查轉向、進屋縮近、手動環顧和偏好讀回。重新解讀 ZIP 內 58 個檔案，逐檔比對成功。這次檢查只涵蓋受測路線和本機環境。
+- **英文與聲音**　UE5 已載入 120 回的劇本英譯、1,215 個主線段落與首批 60 回、1,602 段原著對讀。原著翻譯、地名、配音、字幕及切換功能仍在逐項測試。第一至三回的 36 段人物片段已完成新一輪合成，全書影片仍在製作。
+- **公開範圍**　這次更新開發中的原始碼及製作紀錄。遊園版可在本機離線執行，GitHub 上沒有遊戲安裝檔或角色素材。
+
 ## 2026 年 12 月 20 日　聯絡信箱勘誤
 
 我第一次寫錯網域，改的時候又漏了開頭的 `stu`。兩個誤植都留在 [首頁勘誤](README.md#紅樓入夢)，提醒自己下回也要測試聯絡資訊。正確信箱是 [stu310111@shsh.tw](mailto:stu310111@shsh.tw)。若曾寄到誤植的地址，還請重寄一次。謝謝你願意來信。
@@ -34,6 +43,14 @@
 3. 同一段話在原著、劇本、字幕和配音裡怎麼對齊。遇到不能直譯的稱呼，會記錄取捨。
 
 <a id="english"></a>
+## 20 December 2026 · Camera controls and the parallel reader
+
+Developed by **陳耀川（CHEN YAO CHUAN）** with support from **6.3 astra**.
+
+The first camera check called the actions directly and missed three unbound inputs. After fixing the bindings, I tested presses and releases through the UE5 player controller in a packaged Windows build. The route led through the gate to Wu Gui’s quarters. I checked manual look, automatic turns, indoor distance and saved preferences. All 58 files in the local ZIP matched the build and its accompanying documents.
+
+UE5 loaded English story data for 120 chapters and a first batch of 1,602 aligned paragraphs from 60 chapters of the novel. Work on the full translation, voices, map labels and playback tests continues. A new editing pass covered 36 character clips from Chapters 1–3. The public repository contains a development snapshot for reading. The game and films remain local.
+
 ## 20 December 2026 · Email correction
 
 I got the domain wrong, then left off `stu`. I’ve kept both mistakes crossed out on the home page. If you tried either address, please resend your message to [stu310111@shsh.tw](mailto:stu310111@shsh.tw).

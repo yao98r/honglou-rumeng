@@ -22,6 +22,7 @@ public:
     FRubyAtlas& operator=(const FRubyAtlas&)=delete;
     bool Initialize(const TSharedPtr<FJsonObject>& Garden, const TSharedPtr<FJsonObject>& Plan,
                     const TSharedPtr<FJsonObject>& Literature);
+    void BindPassages(TFunctionRef<FString(int32)> Translate);
     void Open(int32 Selection=INDEX_NONE);
     void Close();
     bool IsOpen() const;

@@ -8,6 +8,8 @@
 | 想知道的事 | 先讀 | 接著讀 |
 | --- | --- | --- |
 | 玩家如何沿宅園走動 | [RubyWalk](UE/Source/Honglou/Private/RubyWalk.cpp) | [RubyDoors](UE/Source/Honglou/Private/RubyDoors.cpp) |
+| 哪些按鍵控制鏡頭 | [玩家輸入](UE/Source/Honglou/Private/HonglouGameMode.cpp) | [視角及步行](UE/Source/Honglou/Private/RubyWalk.cpp) |
+| 中英文怎麼接上書頁 | [介面用語](UE/Source/Honglou/Private/RubyLanguage.cpp) | [段落對讀](UE/Source/Honglou/Private/RubyParallel.inl) |
 | 何處能通往下一站 | [RubyAtlas](UE/Source/Honglou/Private/RubyAtlas.cpp) | [RubyJourney](UE/Source/Honglou/Private/RubyJourney.cpp) |
 | 季節與身影怎麼呈現 | [RubySeason](UE/Source/Honglou/Private/RubySeason.cpp) | [背影著色器](UE/Utilities/RubySeason/silhouette.hlsl) |
 | 如何讀情榜和原著 | [十七個視角](UE/Utilities/RubyTale/players.py) | [RubyReader](UE/Source/Honglou/Private/RubyReader.cpp) |

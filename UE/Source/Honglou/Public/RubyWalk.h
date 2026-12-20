@@ -73,6 +73,10 @@ public:
     const Pose& State() const;
     bool Reset(Point p={0.,100.,0},double yaw=0.,double pitch=.095);
     void SetDistanceKm(double km);
+    // Free walking and guided walking use the same orbit. In photo mode and
+    // while looking closely, all automatic adjustments are suspended.
+    void CameraMode(bool walking,bool assist,bool indoors);
+    void CentreView();
     void Look(double dx,double dy);
     void SetLook(double yaw,double pitch);
     void Tick(double dt,double right,double forward,bool fast=false,double bob=1.);

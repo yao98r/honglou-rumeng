@@ -44,7 +44,9 @@ struct FRubyJourney : TSharedFromThis<FRubyJourney>
     double FilmLength=1.;
     bool bFilmReturn=false,bReprise=false,bBranch=false,bChapterPlay=false;
     int32 FilmTicket=0;
-    TSharedPtr<FJsonObject> Reels;
+    TSharedPtr<FJsonObject> Reels,ReelsEN;
+    void SetLanguage(bool bAll);
+    bool bLastSpeech=false;
     void StartFilm(bool Reprise=false);
     bool HasNextFilm() const;
     bool ContinueFilm();

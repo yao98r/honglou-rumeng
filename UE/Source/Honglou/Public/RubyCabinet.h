@@ -8,6 +8,9 @@ struct HONGLOU_API FRubyPreferences
 {
     double Master=.83,Music=.66,Ambient=.9,FX=.86,Narration=1.,Dialogue=1.,Fov=68.,Sensitivity=.42,Sway=.58,Scale=1.;
     int32 Quality=1,Hour=1,Climate=0,Cap=1;
+    bool bAssistCamera=true;
+    bool bEnglish=false,bEnglishSubs=false,bEnglishSpeech=false;
+    int32 BookLanguage=0; // 0 original, 1 English, 2 paragraph pairs
     bool bReverse=false,bGuide=true,bHud=true,bMinimap=true,bSubtitles=true;
     bool bFullscreen=false,bPhoto=false,bManual=true,bAmbientClock=false;
     void Clamp();
