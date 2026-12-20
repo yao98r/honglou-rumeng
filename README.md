@@ -9,7 +9,10 @@
 
 一人開發　／　Unreal Engine 5.9　／　正心中學數理實驗班高二
 
-**歡迎各大專院校及國立故宮博物院洽詢**　[stu310111@gmail.com](mailto:stu310111@gmail.com)  
+**歡迎各大專院校及國立故宮博物院洽詢**　[stu310111@shsh.tw](mailto:stu310111@shsh.tw)  
+**信箱勘誤**　我把大觀園的路標做進了遊戲，結果先把自己的信送錯了門。🥲  
+~~`stu310111@gmail.com`~~　→　~~`310111@shsh.tw`~~　→　**[stu310111@shsh.tw](mailto:stu310111@shsh.tw)**  
+如果你已經寄過信，麻煩再寄到最後這個地址。要是因此錯過了你的來信，真的很抱歉。  
 **可署名引用，免申請。** 請標明 **CHEN YAO CHUAN**、作品名及來源網址。[禁止改作、另行散布及冒名](LICENSE.md)。  
 備考期間回信較慢。[學測結束後開始處理額外授權洽詢](#contact)。  
 *Attributed excerpts welcome. No adaptation, separate redistribution or false authorship. [Full terms](LICENSE.md#english).*
@@ -63,7 +66,7 @@
 
 **學測結束後，我會開始處理超出上述範圍的授權洽詢。** 可以先來信寫明用途、檔案、版本和預計刊載處。額外授權須另獲書面同意。
 
-**聯絡 CHEN YAO CHUAN**　[stu310111@gmail.com](mailto:stu310111@gmail.com)
+**聯絡 CHEN YAO CHUAN**　[stu310111@shsh.tw](mailto:stu310111@shsh.tw)
 
 ### 條款是誰寫的？
 
@@ -207,7 +210,9 @@ I welcome enquiries from universities, colleges and the National Palace Museum, 
 
 You may quote reasonable, unaltered excerpts in your own work now. Credit CHEN YAO CHUAN, name *A Dream of Red Mansions* (紅樓入夢) and link to [the original source](https://github.com/yao98r/honglou-rumeng). No application is needed for these quotations.
 
-For additional permissions, email [stu310111@gmail.com](mailto:stu310111@gmail.com). I’ll review these enquiries **after the exam**. Please wait for written authorization before using anything beyond the scope of the [quotation terms](LICENSE.md#english).
+**Email correction.** I mistyped my address twice. If you wrote to either of the crossed-out addresses above, please resend your message to [stu310111@shsh.tw](mailto:stu310111@shsh.tw). I’m sorry I may have missed your note.
+
+For additional permissions, email [stu310111@shsh.tw](mailto:stu310111@shsh.tw). I’ll review these enquiries **after the exam**. Please wait for written authorization before using anything beyond the scope of the [quotation terms](LICENSE.md#english).
 
 I’m in the second year of the mathematics and science experimental class at Sacred Hearts High School. There’s no social studies class on my timetable this year, and I’m much more at home with equations than legal clauses. I set the permissions and asked **ChatGPT (Codex) to draft the terms and quotation rules**. I make the permission decisions. This notice has not been reviewed by a lawyer.
 

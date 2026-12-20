@@ -24,7 +24,7 @@
 - **禁止另行散布。** 除前述隨獨立作品發表的合規引文外，不得另行上傳、轉載、鏡像、打包、販售、轉授權或散布本作及其檔案。也不得拆成多段引用來重建或替代原作。
 - **禁止冒名。** 不得移除作者資訊、冒稱自己或他人是原作者、將本作當成自己的成果提交，或暗示權利人、學校或其他單位為你的使用背書。
 
-除本聲明明文授予的引用權與法律或平台本已允許的使用外，權利人保留其餘權利。欲洽詢其他用途，請另行取得明確書面同意。可先致信 [stu310111@gmail.com](mailto:stu310111@gmail.com)，我會在學測結束後開始處理額外授權洽詢。收件、回覆收件或未回覆均不代表另行授權。
+除本聲明明文授予的引用權與法律或平台本已允許的使用外，權利人保留其餘權利。欲洽詢其他用途，請另行取得明確書面同意。可先致信 [stu310111@shsh.tw](mailto:stu310111@shsh.tw)，我會在學測結束後開始處理額外授權洽詢。收件、回覆收件或未回覆均不代表另行授權。
 
 ## 3　法律、平台與第三方的權利
 
@@ -55,7 +55,7 @@ For original material in this repository in which CHEN YAO CHUAN owns copyright 
 
 No permission is given to modify, translate, adapt, make derivatives or integrate the code as functioning parts of other projects. Apart from compliant excerpts published with an independent work, no reposting, mirroring, repackaging, sale, sublicensing or separate redistribution is permitted. Do not reconstruct the work through serial excerpts, remove authorship information, claim another person’s work as your own, misattribute authorship or imply endorsement.
 
-All ungranted rights are reserved. For uses requiring additional permission, obtain express written authorization. Contact [stu310111@gmail.com](mailto:stu310111@gmail.com) for such enquiries. I will start reviewing those after the university entrance exam. Receipt, acknowledgement and silence do not confer additional rights.
+All ungranted rights are reserved. For uses requiring additional permission, obtain express written authorization. Contact [stu310111@shsh.tw](mailto:stu310111@shsh.tw) for such enquiries. I will start reviewing those after the university entrance exam. Receipt, acknowledgement and silence do not confer additional rights.
 
 ### Existing rights and drafting credit
 

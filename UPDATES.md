@@ -3,6 +3,10 @@
 **CHEN YAO CHUAN　｜　星海奧拓 StarSea　｜　天河菁英超級聯盟**  
 [遊戲企劃](ROADMAP.md)　·　[開發手記](NOTES.md)　·　[現行引用規則](LICENSE.md)　·　[English](#english)
 
+## 2026 年 12 月 20 日　聯絡信箱勘誤
+
+我第一次寫錯網域，改的時候又漏了開頭的 `stu`。兩個誤植都留在 [首頁勘誤](README.md#紅樓入夢)，提醒自己下回也要測試聯絡資訊。正確信箱是 [stu310111@shsh.tw](mailto:stu310111@shsh.tw)。若曾寄到誤植的地址，還請重寄一次。謝謝你願意來信。
+
 ## 2026 年 12 月 20 日　第一次公開開發進度
 
 本頁記錄本機測試和公開儲存庫的變更。GitHub 目前提供原創程式碼與說明，完整遊戲尚未公開發行。
@@ -30,6 +34,10 @@
 3. 同一段話在原著、劇本、字幕和配音裡怎麼對齊。遇到不能直譯的稱呼，會記錄取捨。
 
 <a id="english"></a>
+## 20 December 2026 · Email correction
+
+I got the domain wrong, then left off `stu`. I’ve kept both mistakes crossed out on the home page. If you tried either address, please resend your message to [stu310111@shsh.tw](mailto:stu310111@shsh.tw).
+
 ## 20 December 2026 · First public development report
 
 The Traditional Chinese garden build passed a 23-step local Windows check, including a short walk, the map, book, nine route entries, settings, photo mode and save restoration. Route computation reached all 2,784 story targets. Seventy-six save tests reopened separately. Full walking tests and long-session performance checks are separate tasks.
