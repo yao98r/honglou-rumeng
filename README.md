@@ -9,6 +9,10 @@
 
 一人開發　／　Unreal Engine 5.9　／　正心中學高中生的個人作品
 
+**歡迎各大專院校及國立故宮博物院洽詢**　[stu310111@gmail.com](mailto:stu310111@gmail.com)  
+最近忙著準備學測，回信會慢一些。引用可先來信，[學測結束後開始審理](#contact)，需獲事前書面同意。  
+*University and museum enquiries welcome. Quotation requests will be reviewed after my entrance exam.*
+
 [開發手記與預告](NOTES.md)　·　[多語名稱](#names)　·　[English](#english)　·　[原始碼導覽](SOURCES.md)　·　[引用與權利](LICENSE.md)　·　[聯絡我](#contact)
 
 </div>
