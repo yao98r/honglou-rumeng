@@ -16,6 +16,9 @@
 
 #if !UE_BUILD_SHIPPING
 #include "Components/InputComponent.h"
+#include "Components/AudioComponent.h"
+#include "Sound/SoundWaveProcedural.h"
+#include "RubyLanguage.h"
 #include "RubyCameraDolly.inl"
 #include "Misc/App.h"
 namespace RubyProof
@@ -140,7 +143,7 @@ struct FRubyPhotoTest
     {
         FParse::Value(FCommandLine::Get(),TEXT("-RubySet="),Set);
         if (Set!=TEXT("core") && Set!=TEXT("camera") && Set!=TEXT("rooms") &&
-            Set!=TEXT("sites") && Set!=TEXT("walk") && Set!=TEXT("quick") && Set!=TEXT("cast") && Set!=TEXT("story") && Set!=TEXT("saves") && Set!=TEXT("chapters") && Set!=TEXT("trails") && Set!=TEXT("prologue") && Set!=TEXT("chase") && Set!=TEXT("scenery") && Set!=TEXT("reels") && Set!=TEXT("stroll") && Set!=TEXT("screening")) return false;
+            Set!=TEXT("sites") && Set!=TEXT("walk") && Set!=TEXT("quick") && Set!=TEXT("cast") && Set!=TEXT("story") && Set!=TEXT("saves") && Set!=TEXT("chapters") && Set!=TEXT("trails") && Set!=TEXT("prologue") && Set!=TEXT("chase") && Set!=TEXT("scenery") && Set!=TEXT("reels") && Set!=TEXT("stroll") && Set!=TEXT("screening") && Set!=TEXT("language")) return false;
         FParse::Value(FCommandLine::Get(),TEXT("-RubyFirst="),First);
         FParse::Value(FCommandLine::Get(),TEXT("-RubyEnd="),End);
         FParse::Value(FCommandLine::Get(),TEXT("-RubyFrames="),MinFrames);
@@ -155,7 +158,7 @@ struct FRubyPhotoTest
         Dir=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("RubyTests")/
             FString::Printf(TEXT("%s-%03d"),*Set,FMath::Clamp(Run,0,9999)));
         if (!IFileManager::Get().MakeDirectory(*Dir,true)) return false;
-        Log(FString::Printf(TEXT("RUN\t%s\tquality=%d\tlocale=zh-Hant\tfrom=%d\tto=%d"),*Set,J.Pref.Quality,First,End));
+        Log(FString::Printf(TEXT("RUN\t%s\tquality=%d\tlocale=%s\tfrom=%d\tto=%d"),*Set,J.Pref.Quality,J.Pref.bEnglish?TEXT("en"):TEXT("zh-Hant"),First,End));
         if(StoryCheck())return SetupStory(J);
         if(Set==TEXT("stroll"))
         {

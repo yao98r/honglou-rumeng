@@ -246,6 +246,7 @@ struct FRubyReaderState
     TArray<RubyBook::FNote> Notes;
     TArray<RubyBook::FExhibit> Art;
     TMap<TCHAR,TCHAR> Equivalents;
+    TMap<uint32,TCHAR> RareEquivalents;
     int32 SizeLevel=1,ReadingMode=0;
     TFunction<void(int32)> SetBook;
     // A per-chapter reading position, independent of world or character saves.
@@ -262,6 +263,19 @@ struct FRubyReaderState
         {
             const TCHAR C=S[I];
             if (FCString::Strchr(Ignore,C)) { continue; }
+            // Index the original UTF-16 scalar once, even when a two-unit
+            // historical form and its one-unit modern spelling compare equal.
+            if (RubyBook::High(C) && I+1<S.Len() && RubyBook::Low(S[I+1]))
+            {
+                const uint32 Pair=(uint32(C)<<16)|uint32(S[I+1]);
+                if (const TCHAR* Form=RareEquivalents.Find(Pair))
+                {
+                    Out.AppendChar(*Form);
+                    if (Back) { Back->Add(I); }
+                    ++I;
+                    continue;
+                }
+            }
             const TCHAR* Repl=Equivalents.Find(C);
             Out.AppendChar(Repl ? *Repl : FChar::ToLower(C));
             if (Back) { Back->Add(I); }
@@ -282,6 +296,10 @@ struct FRubyReaderState
             {
                 const FString V=Pair.Value->AsString();
                 if (Pair.Key.Len()==1 && V.Len()==1) { Equivalents.Add(GetData(Pair.Key)[0],V[0]); }
+                else if (Pair.Key.Len()==2 && V.Len()==1 && High(GetData(Pair.Key)[0]) && Low(GetData(Pair.Key)[1]))
+                {
+                    RareEquivalents.Add((uint32(GetData(Pair.Key)[0])<<16)|uint32(GetData(Pair.Key)[1]),V[0]);
+                }
             }
         }
 
@@ -583,6 +601,16 @@ namespace RubyBook
             else { GoBook(Volume); }
         }
 
+        bool Lookup(const FString& Term,int32 Occurrence)
+        {
+            Query(Term);
+            if(!Found[0].IsValidIndex(Occurrence))return false;
+            const auto Hit=Found[0][Occurrence];
+            Choose(Hit);
+            return Mode==EMode::Novel && Volume==Hit.Index && CurrentPage<PageCount() &&
+                (Hit.Pair<0 || (FindPair==Hit.Pair && FindText.End>FindText.Start));
+        }
+
         virtual bool SupportsKeyboardFocus() const override { return true; }
 
         virtual FReply OnPreviewKeyDown(const FGeometry&, const FKeyEvent& E) override
@@ -723,7 +751,7 @@ namespace RubyBook
 
         void ResizeBook(int32 Delta)
         {
-            const int32 Current=PageStart();
+            const int32 Current=Mark.End>Mark.Start?Mark.Start:PageStart();
             Data->SizeLevel=FMath::Clamp(Data->SizeLevel+Delta,0,2);
             LayoutBook(Current);
             Draw();
@@ -841,7 +869,7 @@ namespace RubyBook
             {
                 const bool bHere=Mode==Item.Kind;
                 const EMode Value=Item.Kind;
-                Push(Bar,Click(SNew(SBox).HAlign(HAlign_Center)[Type(Item.Title,16,bHere?Ink:Cream)],
+                Push(Bar,Click(SNew(SBox).HAlign(HAlign_Center)[Fit(Type(Item.Title,16,bHere?Ink:Cream))],
                     [this,Value](){ Tab(Value); },bHere?Chosen:Head),Item.Width,47,8);
             }
             Bar->AddSlot().FillWidth(1.f)[SNew(SSpacer)];
@@ -881,7 +909,7 @@ namespace RubyBook
             const int32 Count=Mode==EMode::Novel ? Data->Volumes.Num() : Mode==EMode::Place ? Refs.Num() : Data->Art.Num();
             ListPage=FMath::Clamp(ListPage,0,FMath::Max(0,Count-1)/PageLength);
             const FString Heading=Mode==EMode::Novel ? TEXT("回目") : Mode==EMode::Place ? TEXT("原文索引") : TEXT("清代器用");
-            Left->AddSlot().AutoHeight().Padding(5,1,0,12)[Type(Heading+TEXT("　")+FString::FromInt(Count),22,Red,true)];
+            Left->AddSlot().AutoHeight().Padding(5,1,0,12)[Fit(Type(RubyLex::English()?(FString::FromInt(Count)+TEXT("  ")+(Mode==EMode::Novel?TEXT("chapters"):Mode==EMode::Place?TEXT("passages"):TEXT("objects"))):Heading+TEXT("　")+FString::FromInt(Count),22,Red,true))];
             Divider(Left);
             const int32 First=ListPage*PageLength;
             for (int32 I=First; I<FMath::Min(First+PageLength,Count); ++I)
@@ -899,7 +927,8 @@ namespace RubyBook
                         Label=ChapterLabel(I);
                         Sub=Data->Volumes[I].Heading;
                         int32 Cut=0;
-                        if(Sub.FindChar(TCHAR('·'),Cut))Sub=Sub.Mid(Cut+1).TrimStart();
+                        Cut=Sub.Find(TEXT(" · "));
+                        if(Cut>=0)Sub=Sub.Mid(Cut+3);
                     }
                     bCurrent=I==Volume;
                 }
@@ -1140,7 +1169,7 @@ namespace RubyBook
                 {
                     const int32 Offset=Book.Query.Find(Needle,ESearchCase::CaseSensitive,ESearchDir::FromStart,From);
                     if (Offset==INDEX_NONE) { break; }
-                    const int32 EndUnit=Book.UnitAtFolded[Offset+Needle.Len()-1]+1;
+                    const int32 EndUnit=Next(Book.Body,Book.UnitAtFolded[Offset+Needle.Len()-1]);
                     Found[0].Add(FResult{EKind::Novel,I,{Book.UnitAtFolded[Offset],EndUnit}});
                     // Includes overlapping occurrences and advances past both
                     // halves of a supplementary character in one step.
@@ -1401,6 +1430,12 @@ FString FRubyReader::EnglishPassage(int32 Index) const
         Out+=P.Translation;
     }
     return Out;
+}
+
+bool FRubyReader::FindText(const FString& Term,int32 Occurrence)
+{
+    const auto Panel=State?State->Widget.Pin():nullptr;
+    return Panel && Panel->Lookup(Term,Occurrence);
 }
 
 FRubyReader::FRubyReader()=default;

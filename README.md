@@ -98,7 +98,7 @@
 | 園子 | Godot 第一人稱步行原型 | UE5.9 第三人稱探索，用淡淡的背影保留視線 |
 | 人物 | 試過寫實及動漫角色模型，也試過光點 | 遊園留模糊人形，故事人物用固定的寫實定妝與影片呈現 |
 | 故事 | 先做純遊園 | 保留獨立純遊園版，另做可選情榜視角、依章回指引前進的故事版 |
-| 語言 | 繁體中文 | 正在加入英譯、英文配音、獨立語言切換及逐段對讀 |
+| 語言 | 繁體中文 | 全書有中英對讀初稿。地名已有英譯，配音與說明仍在製作 |
 
 想知道哪些已做、哪些還在工地，請看[完整企劃](ROADMAP.md)和[更新紀錄](UPDATES.md)。
 
@@ -127,7 +127,9 @@
 | --- | --- |
 | 純遊園 | 繁體中文 Windows 版已在本機封裝並通過首輪實機測試。模糊人影帶路，可開輿圖、選路線、進屋、翻原著、拍照、存讀進度，沒有劇情對白。 |
 | 情榜與劇情 | 已設計 17 個主視角。長輩在故事中登場。沿途指引接上寫實人物影片，從木石前盟走入一百二十回。影片仍在分批製作與校對。 |
-| 雙語 | 繁體中文與 English。介面、地名、字幕、配音切換和全書逐段對讀仍在製作，完成後會分項記錄測試結果。 |
+| 原著對讀 | 程甲本 120 回，3,304 組中英段落、157 則譯註。離線讀本可由 1,215 幕故事回查原文。AI 協助試譯，尚待逐句審校。 |
+| 雙語遊戲 | 已在 UE5 試過中英文介面、地圖搜尋、原著對讀，以及四種字幕和配音搭配。輿圖已譯 3,856 筆名稱與描述，遊戲排版、英文配音和最終封裝仍在做。 |
+| 色彩與步行 | 修正荷花、屋瓦、草葉和室內明暗，已重拍 17 個固定機位。尋路測試覆蓋 1,292 個場址和 2,056 間房，物件和畫面還要實看。 |
 | 公開內容 | 此處收錄供閱讀的原創原始碼與製作筆記。可執行檔、場景資產、影音與模型權重沒有上傳，本庫無法單獨建置完整遊戲。 |
 
 ## 我會繼續更新這座園子
@@ -208,7 +210,7 @@ I’m still putting my learning portfolio together. Testing and uploads are ongo
 
 The local Windows build of Free Roam now has an optional follow camera. Tap A or D to sidestep, or hold either key to turn. Look around with the mouse while following a route. Press C, Home or the middle mouse button to recenter. X toggles automatic tracking and T opens settings.
 
-The film sequences, seventeen character perspectives, English voices and parallel reader are still in development. See the [test notes](UPDATES.md#english) for the latest on what works.
+The offline reader now pairs 3,304 passages across all 120 chapters with a new AI-assisted English draft. It includes 157 notes and links 1,215 scenes to the Chinese text. The translation still needs a close editorial reading. I’m working on the films, the English voice tracks and the map. You can follow the [test notes](UPDATES.md#english) here. The reader and the game builds are still local.
 
 This repository is a **source snapshot for reading**. It omits the engine, editor tools, game assets, recordings, weights and Windows build. It cannot produce the full game on its own. See [the development journal](NOTES.md) and [the source guide](SOURCES.md).
 

@@ -32,6 +32,15 @@ bool Install(const TSharedPtr<FJsonObject>& Terms)
     UE_LOG(LogTemp,Display,TEXT("HL_LEX words=%d"),Vocabulary.Num());
     return true;
 }
+void Register(const FString& Original,const FString& Target)
+{
+    if(Original.IsEmpty() || Target.IsEmpty() || Vocabulary.Contains(Original))return;
+    Vocabulary.Add(Original,Target);
+    auto& Entries=Prefix.FindOrAdd(Original[0]);
+    int32 N=0;
+    while(N<Entries.Num() && Entries[N].Source.Len()>=Original.Len())++N;
+    Entries.Insert(FTerm{Original,Target},N);
+}
 void SetEnglish(bool bActive){bUseEnglish=bActive;}
 bool English(){return bUseEnglish;}
 

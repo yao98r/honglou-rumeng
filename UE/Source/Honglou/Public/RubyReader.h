@@ -22,6 +22,7 @@ public:
     void Open(int32 Chapter=1, int32 RoomIndex=INDEX_NONE, int32 SiteIndex=INDEX_NONE,int32 Offset=INDEX_NONE,int32 Units=0);
     bool IsOpen() const;
     FString EnglishPassage(int32 Index) const;
+    bool FindText(const FString& Term,int32 Occurrence=0);
     bool HandleKey(const FKey& Key);
     void Close();
     void Shutdown();

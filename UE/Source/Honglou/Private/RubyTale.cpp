@@ -298,6 +298,11 @@ bool FRubyTale::LoadEnglish(const TSharedPtr<FJsonObject>& Doc)
             if(Role.Reply.IsEmpty()||Role.Act.IsEmpty()||Role.Want.IsEmpty())return false;
         }
     }
+    for(int32 K=0;K<V.Num();++K)
+    {
+        RubyLex::Register(FString::Printf(TEXT("第%d回　%s"),Beats[K].Ch,*Beats[K].Title),
+            FString::Printf(TEXT("Ch. %d   %s"),V[K].Ch,*V[K].Title));
+    }
     OtherPlayers=MoveTemp(P); OtherChapters=MoveTemp(H); OtherBeats=MoveTemp(V);
     UE_LOG(LogTemp,Display,TEXT("HL_EN_BOUND chapters=%d scenes=%d"),OtherChapters.Num(),OtherBeats.Num());
     return true;

@@ -122,6 +122,7 @@ struct FRubyAtlasState
     TArray<RubyMap::FStair> Stairs;
     TArray<int32> Priority,Secondary,Rest;
     TMap<TCHAR,TCHAR> Equiv;
+    TMap<uint32,TCHAR> RareEquiv;
     TArray<RubyMap::FChoice> Results;
     TArray<bool> Matches;
     HonglouWalk::Pose Player;
@@ -139,8 +140,17 @@ struct FRubyAtlasState
     {
         FString Out;
         Out.Reserve(S.Len());
-        for (const TCHAR C : S)
+        for (int32 I=0;I<S.Len();++I)
         {
+            const TCHAR C=S[I];
+            if (C>=0xd800 && C<=0xdbff && I+1<S.Len())
+            {
+                if (const TCHAR* Form=RareEquiv.Find((uint32(C)<<16)|uint32(S[I+1])))
+                {
+                    Out.AppendChar(*Form);++I;
+                    continue;
+                }
+            }
             if (FCString::Strchr(TEXT(" 　，。？！、•·．《》〈〉／—-【】「」『』\r\n\t"),C)) { continue; }
             if (const TCHAR* Found=Equiv.Find(C)) { Out.AppendChar(*Found); }
             else { Out.AppendChar(FChar::ToLower(C)); }
@@ -188,6 +198,10 @@ struct FRubyAtlasState
             {
                 const FString Value=Pair.Value->AsString();
                 if (Pair.Key.Len()==1 && Value.Len()==1) { Equiv.Add(GetData(Pair.Key)[0],Value[0]); }
+                else if(Pair.Key.Len()==2 && Value.Len()==1 && GetData(Pair.Key)[0]>=0xd800 && GetData(Pair.Key)[0]<=0xdbff)
+                {
+                    RareEquiv.Add((uint32(GetData(Pair.Key)[0])<<16)|uint32(GetData(Pair.Key)[1]),Value[0]);
+                }
             }
         }
 
@@ -1054,7 +1068,8 @@ namespace RubyMap
             {
                 Pen.Fill(Box,Hot==Id ? Seal : (bOn ? Jade : Pine));
                 Pen.Edge(Box,Gold);
-                if(RubyLex::English() && Label==TEXT("全圖"))Pen.TextAt(Box.Center(),TEXT("Fit"),Size,bOn?Sun:Ivory);
+                if(RubyLex::English() && Label==TEXT("回到此身  R"))Pen.TextAt(Box.Center(),TEXT("Locate   R"),13,bOn?Sun:Ivory);
+                else if(RubyLex::English() && Label==TEXT("全圖"))Pen.TextAt(Box.Center(),TEXT("Fit"),Size,bOn?Sun:Ivory);
                 else Pen.TextAt(Box.Center(),Label,RubyLex::English()?FMath::Min(Size,14):Size,bOn ? Sun : Ivory);
                 Hits.Add(FMarkHit{Box,Id});
             };
@@ -1181,7 +1196,7 @@ namespace RubyMap
             [
                 SAssignNew(Edit,SEditableTextBox)
                 .Font(FRubyTypography::Text(17))
-                .HintText(FText::FromString(RubyLex::Text(TEXT("地名、器物、引文或回次"))))
+                .HintText(FText::FromString(RubyLex::English()?TEXT("Place, phrase or chapter"):TEXT("地名、器物、引文或回次")))
                 .ClearKeyboardFocusOnCommit(false)
                 .OnTextChanged_Lambda([this](const FText& Text)
                 {

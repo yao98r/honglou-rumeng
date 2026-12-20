@@ -21,11 +21,16 @@ TEXTURES = {
 }
 
 # xyz are east, up, south in the authoring program. Tangent operations below
-# stay entirely in UE world space. The editor writes linear half-scale RGBA.
+# stay entirely in UE world space. StaticMeshBuilder packs the linear half-scale
+# tint with ToFColor(true). The vertex factory presents the packed UNORM values
+# to the pixel graph. Undo that packing before doubling, including for pastels.
+def unpack_tint(sample="VCol.rgb"):
+    return "(2.*lerp(("+sample+")/12.92,pow((("+sample+")+.055)/1.055,2.4),step(.04045,("+sample+"))))"
+
 BASIS = r"""
 float3 wp=float3(WorldCM.y,WorldCM.z,-WorldCM.x)*.01;
 float3 n=normalize(SurfaceN.xyz)*Face;
-float3 tint=max(VCol.rgb*2.,.001);
+float3 tint=max("""+unpack_tint()+r""",.001);
 float m=floor(Key.x+.5);
 float fx=floor(Key.y+.5);
 """
@@ -426,12 +431,12 @@ return step(threshold+.00001,saturate(Visibility)) + step(.99999,Visibility);
 SHADE=r"""
 float4 ink=Ink.Sample(InkSampler,float3(CardUV,clamp(floor(Key.x+.5),0.,69.)));
 OutOpacity=saturate(ink.a*VOpacity*2.);
-return ink.rgb*VCol.rgb*2.;
+return ink.rgb*"""+unpack_tint()+r""";
 """
 
 GLASS=r"""
 float4 sampleColour=Ink.Sample(InkSampler,float3(CardUV,clamp(floor(Key.x+.5),0.,69.)));
-float3 tint=sampleColour.rgb*VCol.rgb*2.;
+float3 tint=sampleColour.rgb*"""+unpack_tint()+r""";
 float3 n=normalize(SurfaceN.xyz)*Face;
 float rim=pow(1.-saturate(abs(dot(n,ToEye.xyz))),3.7);
 float lamp=smoothstep(.08,.25,tint.r-tint.b);
@@ -500,7 +505,7 @@ float fresnel=.039+.91*pow(1.-facing,3.38);
 float shore=smoothstep(.016,.77,DistanceFade);
 float3 base=lerp(float3(.071,.112,.062),float3(.017,.062,.045),shore);
 base*=.67+Ink.Sample(InkSampler,float3(pos*.087,4.)).r*.92;
-base*=VCol.rgb*2.*(1.-.28*Rain);
+base*="""+unpack_tint()+r"""*(1.-.28*Rain);
 // UE provides the actual reflected scene. Use the sky only as a low energy
 // fallback and keep the transmitted scene visible to koi near the surface.
 float glint=pow(saturate(dot(reflect(-view,n),SunDir.xyz)),612.)*.207*(1.-Rain);

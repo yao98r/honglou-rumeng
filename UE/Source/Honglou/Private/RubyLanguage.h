@@ -10,6 +10,7 @@ namespace RubyLex
 {
     bool Install(const TSharedPtr<FJsonObject>& Terms);
     void SetEnglish(bool bActive);
+    void Register(const FString& Original,const FString& Target);
     bool English();
     FString Name(const FString& Original);
     FString Text(const FString& Original);

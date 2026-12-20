@@ -881,7 +881,7 @@ namespace RubyMenu
         {
             Veil();
             const FBoxArea R=Center(1236,825);
-            Frame(R,TEXT("原文與考據"),TEXT("底本、遊園與重建取捨"));
+            Frame(R,TEXT("凡例與署名"),TEXT("底本、遊園與重建取捨"));
             const double W=R.W-103;
             struct FSection { const TCHAR* Title;const TCHAR* Body; };
             static const FSection Sections[]={
@@ -898,7 +898,11 @@ namespace RubyMenu
                 Paragraph({X+149,Y+10,W-153,78},Sections[I].Body,16,Ink,2);
                 P.Rule(X,Y+103,W);
             }
-            Left({R.X+55,R.Base()-104,R.W-350,59},TEXT("紅樓入夢　·　Unreal Engine 5　·　繁體中文離線版"),16,Muted);
+            Left({R.X+55,R.Base()-115,R.W-331,35},RubyLex::English()?
+                TEXT("CHEN YAO CHUAN   ·   StarSea   ·   天河菁英超級聯盟"):TEXT("陳耀川（CHEN YAO CHUAN）　｜　星海奧拓 StarSea　｜　天河菁英超級聯盟"),16,Pine);
+            Left({R.X+55,R.Base()-77,R.W-331,35},RubyLex::English()?
+                TEXT("A Dream of Red Mansions   ·   Unreal Engine 5   ·   With support from 6.3 astra"):
+                TEXT("紅樓入夢　·　Unreal Engine 5　·　中英離線版　·　6.3 astra 助力"),15,Muted);
             Button({R.Right()-251,R.Base()-101,196,51},TEXT("翻開書冊"),{EOp::Reader},1,true,20,true);
         }
 

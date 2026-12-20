@@ -499,6 +499,7 @@ void FRubyJourney::Resume(bool bPhoto)
         Message(TEXT("滾輪調視角　Enter 留景　P 返回"),3.);
     }
     View(0.f);
+    if(Company)Company->Walk(0.f);
 }
 
 bool FRubyJourney::Travel(int32 I)

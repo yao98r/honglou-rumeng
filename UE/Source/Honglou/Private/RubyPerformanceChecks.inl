@@ -9,7 +9,7 @@ int32 Good=0,Bad=0,Notes=0,Wait=0;
 double TimeGate=0.;
 bool StoryCheck() const
 {
-    return Set==TEXT("screening") || Set==TEXT("story") || Set==TEXT("saves") || Set==TEXT("chapters") ||
+    return Set==TEXT("language") || Set==TEXT("screening") || Set==TEXT("story") || Set==TEXT("saves") || Set==TEXT("chapters") ||
            Set==TEXT("trails") || Set==TEXT("prologue") || Set==TEXT("reels");
 }
 bool SetupStory(FRubyJourney& J)
@@ -159,6 +159,7 @@ void CheckClips(FRubyJourney& J,float Dt)
 }
 
 #include "RubyScreening.inl"
+#include "RubyBilingualTests.inl"
 bool SceneAction(FRubyJourney& J)
 {
     auto& T=J.Tale;
@@ -205,6 +206,7 @@ bool SceneAction(FRubyJourney& J)
 }
 void StoryTick(FRubyJourney& J,float Dt)
 {
+    if(Set==TEXT("language")){LanguageCheck(J,Dt);return;}
     if(Set==TEXT("screening")){Screening(J,Dt);return;}
     if(Set==TEXT("trails")){CheckRoads(J);return;}
     if(Set==TEXT("saves")){CheckSave(J);return;}

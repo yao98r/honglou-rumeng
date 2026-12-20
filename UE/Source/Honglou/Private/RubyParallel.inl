@@ -44,15 +44,22 @@ void TwoColumns(const FVolume& Book,int32 Columns)
         const auto& P=Book.Pairs[K];
         const int32 At=P.Source.Start,Units=P.Source.End-At;
         const FString Original=Book.Body.Mid(At,Units);
-        const TArray<FSpan> Left=Both?BreakLines(Original,Columns):TArray<FSpan>{};
-        const TArray<FSpan> Right=EnglishRows(P.Translation,Both?597.:1020.,FontSize);
+        TArray<FSpan> Right=EnglishRows(P.Translation,Both?636.:1020.,FontSize);
+        const int32 Limit=FMath::Max(5,Columns-1);
+        const int32 Fit=FMath::Clamp((Units+Right.Num()-1)/FMath::Max(1,Right.Num()),FMath::Max(5,Limit*2/3),Limit);
+        const TArray<FSpan> Left=Both?BreakLines(Original,Fit):TArray<FSpan>{};
+        if(Both && Right.Num()+2<Left.Num())
+        {
+            const double Available=FMath::Max(505.,636.*Right.Num()/Left.Num());
+            Right=EnglishRows(P.Translation,Available,FontSize);
+        }
         const int32 Total=FMath::Max(Left.Num(),Right.Num());
         for(int32 I=0;I<Total;++I)
         {
-            const int32 N=I*Left.Num()/Total,M=I*Right.Num()/Total;
-            const bool bPrintLeft=Both && (!I || N!=(I-1)*Left.Num()/Total);
-            const bool bPrintRight=!I || M!=(I-1)*Right.Num()/Total;
-            const FSpan Source=Both?FSpan{At+Left[N].Start,At+Left[N].End}:
+            const int32 N=I,M=I;
+            const bool bPrintLeft=Both && Left.IsValidIndex(N);
+            const bool bPrintRight=Right.IsValidIndex(M);
+            const FSpan Source=bPrintLeft?FSpan{At+Left[N].Start,At+Left[N].End}:Both?FSpan{At+Units-1,At+Units}:
                 FSpan{At+Units*I/Total,At+FMath::Max(Units*(I+1)/Total,1+Units*I/Total)};
             Lines.Add(Source);
             ParallelRows.Add(FSecondRow{K,bPrintRight?Right[M]:FSpan{},bPrintLeft?Source:FSpan{},I==0});
@@ -82,12 +89,12 @@ FNode SpreadRow(const FVolume& Book,int32 Row) const
     FRow Band=SNew(SHorizontalBox);
     if(ReadingMode==2)
     {
-        Band->AddSlot().FillWidth(.40f).VAlign(VAlign_Center).Padding(5,0,12,0)
+        Band->AddSlot().FillWidth(.363f).VAlign(VAlign_Center).Padding(5,0,12,0)
            [RenderText(Book.Body.Mid(O.Start,O.End-O.Start),
                bMatch?Book.Body.Mid(A,B-A):FString(),BodyInk)];
         Band->AddSlot().AutoWidth()[SNew(SBox).WidthOverride(1.4f)[PaintBox(Faint,SNew(SSpacer))]];
     }
-    Band->AddSlot().FillWidth(.60f).VAlign(VAlign_Center).Padding(ReadingMode==2?15.f:5.f,0,5,0)
+    Band->AddSlot().FillWidth(.637f).VAlign(VAlign_Center).Padding(ReadingMode==2?15.f:5.f,0,5,0)
         [RenderText(P.Translation.Mid(E.Start,E.End-E.Start).TrimEnd(),
             bListed?P.Translation.Mid(C,D-C):FString(),ReadingMode==2?Ink:BodyInk)];
     const FSpan& Ref=Lines[Row];
@@ -98,7 +105,7 @@ FNode SpreadRow(const FVolume& Book,int32 Row) const
 }
 void ReadAs(int32 Next)
 {
-    const int32 Was=PageStart();
+    const int32 Was=Mark.End>Mark.Start?Mark.Start:PageStart();
     Data->ReadingMode=FMath::Clamp(Next,0,2);
     if(Data->SetBook)Data->SetBook(Data->ReadingMode);
     LayoutBook(Was);

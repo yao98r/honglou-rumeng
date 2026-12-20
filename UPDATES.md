@@ -3,6 +3,17 @@
 **陳耀川（CHEN YAO CHUAN）　｜　星海奧拓 StarSea　｜　天河菁英超級聯盟**  
 [遊戲企劃](ROADMAP.md)　·　[開發手記](NOTES.md)　·　[現行引用規則](LICENSE.md)　·　[English](#english)
 
+## 2026 年 12 月 20 日　從一段英文找回原文
+
+我在第四十一回碰到妙玉說「𤣥墓蟠香寺」，到第一百一十二回，她說的卻是「元墓」。最後決定讓英譯保留 Xuanmu 和 Yuanmu 兩種寫法，在譯註裡把兩回接起來。讀者可以自己回頭看這兩句。
+
+- **讀本**　程甲本 120 回的 3,304 組段落已放進離線對讀冊，附 157 則譯註，1,215 幕都能回查原句。我把網頁、純文字和遊戲的段落起點與長度一一對過，另外試了 320 至 1,536 像素的五種視窗。這是 AI 協助的英文試譯，還需要人逐句校讀。
+- **怎麼讀**　按 B 換原文、英文或對讀，按 L 換介面。遊戲開發版試過中文和英文字幕搭配兩種語音，也試過播到中途再切換。輿圖已有 3,856 筆英譯，正在查長地名如何換行。英語錄音仍在補。
+- **花為什麼發白**　原先把網格上存的色值當成光照計算用的數值。修正換算後，荷花才顯出粉色。我又調整了屋簷下的反光和室內亮度，在 17 個機位重拍。這一輪還沒收進上一版遊園包。
+- **走不走得到**　以遊戲目前的尋路程式跑 1,292 個場址、2,056 間房和 9 條遊線。兩種開門狀態都通過了。另測 1,847 扇窗，有 4 扇船窗的外側無法從步行範圍檢查。測試能驗證路徑，家具和視線仍得慢慢看。
+
+原始碼與製作紀錄維持公開。讀本、完整遊戲和媒體檔目前只在本機驗收。
+
 ## 2026 年 12 月 20 日　自動視角與中英對讀
 
 **陳耀川（CHEN YAO CHUAN）開發，6.3 astra 助力。**
@@ -43,6 +54,14 @@
 3. 同一段話在原著、劇本、字幕和配音裡怎麼對齊。遇到不能直譯的稱呼，會記錄取捨。
 
 <a id="english"></a>
+## 20 December 2026 · Reading a scene in context
+
+The local parallel reader now covers all 120 chapters. I checked the same 3,304 pairs against the plain text and the game's Chinese character offsets. The reader links 1,215 scenes back to their original passages and has 157 notes. Try B to change the reading layout and L to switch the interface. I tested five window widths offline. The AI-assisted translation still needs line editing.
+
+A UE5 test played four combinations of Chinese and English subtitles and voices, including a mid-scene switch. The map has 3,856 translated entries. Recording and on-screen layout checks continue. I also fixed a colour conversion that washed out the lotus petals and reshot 17 views. The navigation tests reached all 1,292 locations and 2,056 rooms in both door configurations. I could check the inside of all 1,847 windows, but four cabin windows were out of reach from the outside.
+
+The public repository contains development notes and selected source code. The game builds and reader are local.
+
 ## 20 December 2026 · Camera controls and the parallel reader
 
 Developed by **陳耀川（CHEN YAO CHUAN）** with support from **6.3 astra**.

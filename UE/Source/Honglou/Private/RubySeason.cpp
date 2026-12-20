@@ -144,6 +144,7 @@ void ARubySeason::SetupLights(const FJsonObject& Garden)
     S.Sun->RegisterComponent();
     S.Sky=RubyAir::New<USkyLightComponent>(this);
     S.Sky->SkyDistanceThreshold=150000.f;
+    S.Sky->bLowerHemisphereIsBlack=true;
     S.Sky->RegisterComponent();
     S.Haze=RubyAir::New<UExponentialHeightFogComponent>(this);
     S.Haze->SetFogHeightFalloff(.18f);
@@ -167,7 +168,8 @@ void ARubySeason::SetupLights(const FJsonObject& Garden)
     PP.bOverride_AmbientOcclusionRadius=true; PP.AmbientOcclusionRadius=91.f;
     PP.bOverride_AmbientOcclusionRadiusInWS=true; PP.AmbientOcclusionRadiusInWS=true;
     PP.bOverride_ColorSaturation=true; PP.ColorSaturation=FVector4(1.,1.,1.,.959);
-    PP.bOverride_ColorContrast=true; PP.ColorContrast=FVector4(1.,1.,1.,1.086);
+    PP.bOverride_ColorContrast=true; PP.ColorContrast=FVector4(1.,1.,1.,.967);
+    PP.bOverride_ColorGamma=true; PP.ColorGamma=FVector4(1.,1.,1.,1.041);
     S.Post->RegisterComponent();
 
     S.Climate=LoadObject<UMaterialParameterCollection>(nullptr,TEXT("/Game/Honglou/Materials/MPC_Season.MPC_Season"));
@@ -263,10 +265,10 @@ void ARubySeason::ApplyTime()
     static const TCHAR* High[]={TEXT("6b9eaa"),TEXT("4c91b1"),TEXT("9186a3"),TEXT("142745")};
     static const TCHAR* Tint[]={TEXT("ffead3"),TEXT("fffbf1"),TEXT("ffd1a3"),TEXT("f6f8ff"),TEXT("c3d1df"),TEXT("dee3ec")};
     static const float EV[]={1.5f,1.22f,1.97f,1.27f,1.17f,1.17f};
-    static const float SunPower[]={2.66f,2.884f,2.726f,.45f}, Fill[]={.481f,.531f,.424f,.26f};
+    static const float SunPower[]={2.49f,2.71f,2.46f,.446f}, Fill[]={.481f,.531f,.424f,.26f};
     static const float End[]={141,171,164,135}, Gain[]={.78f,1,1.1f,1.1f};
     static const float Mist[]={.00252f,.00121f,.00206f,.0017f}, HazePower[]={.747f,.739f,.698f,.375f};
-    static const float CameraEV[]={1.057f,.962f,1.056f,1.267f}, WindowEV[]={.77f,1.12f,.79f,.317f};
+    static const float CameraEV[]={1.057f,.962f,1.056f,1.267f}, WindowEV[]={1.09f,1.51f,1.13f,.412f};
     static const float Shadow[]={46,78,107,126}, Angle[]={0,.41f,.582f,.744f};
     // Peaks in the original six upper-hemisphere captures. Normalised altitude and azimuth.
     static const float Peaks[][2]={{.224121094f,.600219727f},{.531738281f,.595092773f},{.212402344f,.600219727f},
@@ -316,7 +318,10 @@ void ARubySeason::ApplyTime()
     S.Sun->SetIntensity(UE_PI*SunPower[H]*(1.f-.841f*S.Rain-.44f*S.Snow));
     S.Sky->SetLightColor(FMath::Lerp(RubyAir::HexColor(Light[H]),Grey,S.Rain*.45f));
     // The night dome has a lower measured radiance, so compensate when sampling it for fill.
-    S.Sky->SetIntensity((H==3 ? 4.f : 1.4f)*(Fill[H]+S.Rain*.136f+S.Snow*.067f));
+    // The courtyard floor returns a diffuse warm bounce even below a deep roof.
+    const float Bounce=(H==3?.022f:.162f)*(1.f-.49f*S.Rain+.34f*S.Snow);
+    S.Sky->SetLowerHemisphereColor(FLinearColor(Bounce*1.15f,Bounce,Bounce*.82f));
+    S.Sky->SetIntensity((H==3 ? 5.3f : 2.48f)*(Fill[H]+S.Rain*.136f+S.Snow*.067f));
     S.Sky->RecaptureSky();
     const float Reach=End[H]*(1.f-.30f*S.Rain-.13f*S.Snow)*Gain[Q];
     S.Haze->SetFogDensity(5.5f/Reach);
@@ -330,7 +335,7 @@ void ARubySeason::ApplyTime()
     static const float Kelvin[]={6450.f,6500.f,6250.f,6720.f};
     S.Post->Settings.WhiteTemp=FMath::Lerp(Kelvin[H],6700.f,S.Rain*.48f);
     S.OutdoorEV=FMath::Log2(CameraEV[H]+.16f*S.Rain)-.18f;
-    S.Post->Settings.AutoExposureBias=S.OutdoorEV+S.IndoorMix*(H==3 ? .548f : .71f);
+    S.Post->Settings.AutoExposureBias=S.OutdoorEV+S.IndoorMix*(H==3 ? .866f : 1.22f);
     S.Post->Settings.BloomIntensity=Q>0 ? .361f : 0.f;
     S.Post->Settings.AmbientOcclusionIntensity=Q>0 ? .85f : 0.f;
     S.WindowTone=FMath::Lerp(RubyAir::HexColor(Warm[H]),RubyAir::HexColor(Light[H]),.45f+S.Rain*.48f);
@@ -345,12 +350,12 @@ void ARubySeason::TickLights(float Dt)
         if (auto* M=GetWorld()->GetParameterCollectionInstance(S.Climate))
             M->SetScalarParameterValue(TEXT("WindTime"),float(S.Time));
     if (S.SkyMat) S.SkyMat->SetScalarParameterValue(TEXT("SkyClock"),float(S.Time));
-    // Entering an enclosed study raises exposure by at most 0.71 EV. Leaving it
+    // Entering an enclosed study raises exposure by at most 1.22 EV. Leaving it
     // adapts faster, with no frame of the indoor boost after a fast-travel cut.
     const float Target=S.bIndoor ? 1.f : 0.f;
     if ((S.Eye-S.PrevEye).SizeSquared()>400.) S.IndoorMix=Target;
     else S.IndoorMix=FMath::Lerp(S.IndoorMix,Target,1.f-FMath::Exp(-(S.bIndoor ? 2.8f : 5.8f)*Dt));
-    S.Post->Settings.AutoExposureBias=S.OutdoorEV+S.IndoorMix*(S.Hour==3 ? .548f : .71f);
+    S.Post->Settings.AutoExposureBias=S.OutdoorEV+S.IndoorMix*(S.Hour==3 ? .866f : 1.22f);
     S.LightWait-=Dt;
     if (S.LightWait>0.f && (S.Eye-S.PrevEye).SizeSquared()<400.) return;
     S.LightWait=.193f;

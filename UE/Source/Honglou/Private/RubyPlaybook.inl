@@ -138,7 +138,18 @@ void ChapterList(FRubyTale& D)
         const FCommand SelectChapter=Cmd(EC::Preview,Number);
         const bool Sel=Number==D.Pick;
         if(Sel||Hot==SelectChapter)P.Fill(Row,Sel?Pine:Colour(0xdac59a,.53f));
-        Left(Row.Inset(17,3),B.Title,19,Sel?Light:Ink,false);
+        if(RubyLex::English())
+        {
+            P.Text({X+8.,Y+4.,54.,48.},FString::FromInt(Number),19,Sel?Honey:Red);
+            FString Top,Bottom;
+            if(B.Title.Split(TEXT(" · "),&Top,&Bottom))
+            {
+                Left({X+71.,Y+2.,692.,26.},Top,15,Sel?Light:Ink);
+                Left({X+71.,Y+28.,692.,26.},Bottom,15,Sel?Light:Ink);
+            }
+            else Lines({X+71.,Y+3.,692.,51.},B.Title,15,2,Sel?Light:Ink);
+        }
+        else Left(Row.Inset(17,3),B.Title,19,Sel?Light:Ink,false);
         Link(Row,SelectChapter);
     }
     const auto& A=D.Selected();
@@ -262,7 +273,7 @@ void ChapterPage(FRubyTale& D)
     else
     {
         const FString Who=B.Speaker==TEXT("原文")?FString(TEXT("程甲本　·　原文")):TEXT("程甲本　·　")+B.Speaker;
-        Left({X,Y+138,W,38},Who,17,Red,true);
+        Left({X,Y+138,W,38},RubyLex::English()?TEXT("Adapted · ")+RubyLex::Name(B.Speaker):Who,17,Red,true);
         Lines({X,Y+185,W,151.},B.Quote,21,4,Ink);
         double Top=Y+345;
         if(Voice)
