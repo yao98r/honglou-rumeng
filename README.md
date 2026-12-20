@@ -5,7 +5,7 @@
 **《紅樓夢》場景重現**  
 *A Dream of Red Mansions · Recreating the world of Dream of the Red Chamber*
 
-**CHEN YAO CHUAN　｜　星海奧拓 StarSea　｜　天河菁英超級聯盟**
+**陳耀川（CHEN YAO CHUAN）　｜　星海奧拓 StarSea　｜　天河菁英超級聯盟**
 
 一人開發　／　Unreal Engine 5.9　／　正心中學數理實驗班高二
 
@@ -13,7 +13,7 @@
 **信箱勘誤**　我把大觀園的路標做進了遊戲，結果先把自己的信送錯了門。🥲  
 ~~`stu310111@gmail.com`~~　→　~~`310111@shsh.tw`~~　→　**[stu310111@shsh.tw](mailto:stu310111@shsh.tw)**  
 如果你已經寄過信，麻煩再寄到最後這個地址。要是因此錯過了你的來信，真的很抱歉。  
-**可署名引用，免申請。** 請標明 **CHEN YAO CHUAN**、作品名及來源網址。[禁止改作、另行散布及冒名](LICENSE.md)。  
+**可署名引用，免申請。** 請標明 **陳耀川（CHEN YAO CHUAN）**、作品名及來源網址。[禁止改作、另行散布及冒名](LICENSE.md)。  
 備考期間回信較慢。[學測結束後開始處理額外授權洽詢](#contact)。  
 *Attributed excerpts welcome. No adaptation, separate redistribution or false authorship. [Full terms](LICENSE.md#english).*
 
@@ -26,11 +26,11 @@
 
 這是一款從《紅樓夢》程甲本一百二十回出發的 3D 宅園漫遊與敘事遊戲。你可以沿著水面找一座橋，從橋邊轉進院子，再穿過房門，回頭看看來時的路。書裡寫得清楚的地方循著原文做，留白處參照清代建築和器物補足。園子的格局包含推想，讀者可以回到原文，看看自己心中的大觀園有何不同。
 
-**© 2026 CHEN YAO CHUAN**　公開原始碼，供閱讀及署名引用。法定使用及 GitHub 平台權限依[完整聲明](LICENSE.md)辦理。
+**© 2026 陳耀川（CHEN YAO CHUAN）**　公開原始碼，供閱讀及署名引用。法定使用及 GitHub 平台權限依[完整聲明](LICENSE.md)辦理。
 
 ## 做這座園子的人
 
-我是 **CHEN YAO CHUAN**，正心中學的高中生。《紅樓入夢》的開發團隊只有一個人，就是我。程式、美術、翻譯與聲音製作有 AI 工具協助。這是我的個人作品。
+我是 **陳耀川（CHEN YAO CHUAN）**，正心中學的高中生。《紅樓入夢》的開發團隊只有一個人，就是我。程式、美術、翻譯與聲音製作有 AI 工具協助。這是我的個人作品。
 
 最難畫的線，是從一扇門走到另一扇門。小說寫人掀簾進去，接著就能說話。我卻得先想清楚簾子掛在哪面牆、進門能看見誰的座位，還有鏡頭跟進去時，會不會一頭撞上門框。
 
@@ -60,13 +60,13 @@
 
 **只想在報告、文章或簡報裡引用一小段？現在就可以。** 原樣節錄合理範圍，清楚區隔自己的內容，並註明作者、作品和來源，不用先問我。以下署名可以直接複製。
 
-> CHEN YAO CHUAN，《紅樓入夢》，星海奧拓 StarSea、天河菁英超級聯盟，來源 [github.com/yao98r/honglou-rumeng](https://github.com/yao98r/honglou-rumeng)。
+> 陳耀川（CHEN YAO CHUAN），《紅樓入夢》，星海奧拓 StarSea、天河菁英超級聯盟，來源 [github.com/yao98r/honglou-rumeng](https://github.com/yao98r/honglou-rumeng)。
 
 想介紹給朋友，直接分享這個專案的連結就好。請勿改作、另行上傳或散布檔案，更不能拿去當自己的作品。授權細節與法定例外請讀[署名引用規則](LICENSE.md)。
 
 **學測結束後，我會開始處理超出上述範圍的授權洽詢。** 可以先來信寫明用途、檔案、版本和預計刊載處。額外授權須另獲書面同意。
 
-**聯絡 CHEN YAO CHUAN**　[stu310111@shsh.tw](mailto:stu310111@shsh.tw)
+**聯絡陳耀川（CHEN YAO CHUAN）**　[stu310111@shsh.tw](mailto:stu310111@shsh.tw)
 
 ### 條款是誰寫的？
 
@@ -86,7 +86,7 @@
 
 | | [原版本，僅供回顧](https://github.com/yao98r/honglou-rumeng/blob/82d21a23ddb1a3c0944a1e04e645961aec54b878/LICENSE.md) | [現版本，以這份為準](LICENSE.md) |
 | --- | --- | --- |
-| 引用一小段原文或程式碼 | 原先要求事前取得書面同意 | **標明 CHEN YAO CHUAN、作品名及來源網址，符合規則就能直接引用** |
+| 引用一小段原文或程式碼 | 原先要求事前取得書面同意 | **標明 陳耀川（CHEN YAO CHUAN）、作品名及來源網址，符合規則就能直接引用** |
 | 學測前 | 引用申請先收件，等學測後處理 | 一般署名引用現在就可以，只有額外授權洽詢需等學測後處理 |
 | 改作、另行散布、冒稱原創 | 未開放 | 仍禁止。依法與平台本已允許的使用另依[完整聲明](LICENSE.md) |
 
@@ -182,7 +182,7 @@
 
 In Chapter 45, Baoyu is about to walk out into the autumn rain. Daiyu reaches for a glass lantern on a bookshelf. I wanted to be able to close the book at that moment, step outside Bamboo Lodge and find my own way home in the dark.
 
-I’m **CHEN YAO CHUAN**, a student at Sacred Hearts High School (正心中學). This is my own one-person project. I use AI tools to help with programming, art, translation and audio. The game draws on the 120 chapters of the Chengjia edition. I use Qing architecture and everyday objects to interpret spaces the novel leaves open.
+I’m **陳耀川（CHEN YAO CHUAN）**, a student at Sacred Hearts High School (正心中學). This is my own one-person project. I use AI tools to help with programming, art, translation and audio. The game draws on the 120 chapters of the Chengjia edition. I use Qing architecture and everyday objects to interpret spaces the novel leaves open.
 
 A character can step through a curtain in a few words. For me that means figuring out which wall holds the door, what the visitor can see from it and whether the camera can follow without getting stuck. Meanwhile Taiwan’s university entrance exam is coming up. I’ve got the gates of the Jia estate to open. I’m still waiting to see which university will open its gates to me.
 
@@ -208,7 +208,9 @@ I’ll keep developing the game and share verified milestones, including the rou
 
 I welcome enquiries from universities, colleges and the National Palace Museum, especially about classical literature, gardens, historical objects and digital exhibitions. I’m busy with school and preparing for Taiwan’s university entrance exam, so replies may take a little longer than usual.
 
-You may quote reasonable, unaltered excerpts in your own work now. Credit CHEN YAO CHUAN, name *A Dream of Red Mansions* (紅樓入夢) and link to [the original source](https://github.com/yao98r/honglou-rumeng). No application is needed for these quotations.
+You may quote reasonable, unaltered excerpts in your own work now. Credit 陳耀川（CHEN YAO CHUAN）, name *A Dream of Red Mansions* (紅樓入夢) and link to [the original source](https://github.com/yao98r/honglou-rumeng). No application is needed for these quotations.
+
+> 陳耀川（CHEN YAO CHUAN）, *A Dream of Red Mansions* (紅樓入夢), 星海奧拓 StarSea and 天河菁英超級聯盟. Source [github.com/yao98r/honglou-rumeng](https://github.com/yao98r/honglou-rumeng).
 
 **Email correction.** I mistyped my address twice. If you wrote to either of the crossed-out addresses above, please resend your message to [stu310111@shsh.tw](mailto:stu310111@shsh.tw). I’m sorry I may have missed your note.
 
@@ -216,4 +218,4 @@ For additional permissions, email [stu310111@shsh.tw](mailto:stu310111@shsh.tw).
 
 I’m in the second year of the mathematics and science experimental class at Sacred Hearts High School. There’s no social studies class on my timetable this year, and I’m much more at home with equations than legal clauses. I set the permissions and asked **ChatGPT (Codex) to draft the terms and quotation rules**. I make the permission decisions. This notice has not been reviewed by a lawyer.
 
-**© 2026 CHEN YAO CHUAN.** Attributed quotations are permitted. No adaptation, separate redistribution or false claims of authorship. Uses permitted by law or GitHub’s terms remain unaffected. [Full rights notice](LICENSE.md#english).
+**© 2026 陳耀川（CHEN YAO CHUAN）.** Attributed quotations are permitted. No adaptation, separate redistribution or false claims of authorship. Uses permitted by law or GitHub’s terms remain unaffected. [Full rights notice](LICENSE.md#english).

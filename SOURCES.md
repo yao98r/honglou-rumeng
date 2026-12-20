@@ -1,6 +1,6 @@
 # 從一扇門讀起 · A guide to the source
 
-**CHEN YAO CHUAN　｜　星海奧拓 StarSea　｜　天河菁英超級聯盟**  
+**陳耀川（CHEN YAO CHUAN）　｜　星海奧拓 StarSea　｜　天河菁英超級聯盟**  
 [首頁](README.md)　·　[開發手記](NOTES.md)　·　[權利聲明](LICENSE.md)
 
 這裡收錄《紅樓入夢》的遊戲執行程式原始碼、部分資料整理及影音製作程式。下列路線可以順著一次遊戲操作讀下去。

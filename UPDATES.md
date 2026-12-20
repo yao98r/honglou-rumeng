@@ -1,6 +1,6 @@
 # 紅樓入夢　更新紀錄
 
-**CHEN YAO CHUAN　｜　星海奧拓 StarSea　｜　天河菁英超級聯盟**  
+**陳耀川（CHEN YAO CHUAN）　｜　星海奧拓 StarSea　｜　天河菁英超級聯盟**  
 [遊戲企劃](ROADMAP.md)　·　[開發手記](NOTES.md)　·　[現行引用規則](LICENSE.md)　·　[English](#english)
 
 ## 2026 年 12 月 20 日　聯絡信箱勘誤
@@ -25,7 +25,7 @@
 
 經過一番天人交戰，我把原本要等我書面回覆的引用流程拿掉了。舊版可以在[歷史版本](https://github.com/yao98r/honglou-rumeng/blob/82d21a23ddb1a3c0944a1e04e645961aec54b878/LICENSE.md)查到。
 
-**現版允許署名引用，免申請。** 原樣引用合理片段請列出 CHEN YAO CHUAN、作品名稱及來源網址。禁止改作、另行散布或冒稱原創。請查看[現行規則與例外](LICENSE.md)。學測結束後再審理超出一般引用範圍的額外授權洽詢。
+**現版允許署名引用，免申請。** 原樣引用合理片段請列出 陳耀川（CHEN YAO CHUAN）、作品名稱及來源網址。禁止改作、另行散布或冒稱原創。請查看[現行規則與例外](LICENSE.md)。學測結束後再審理超出一般引用範圍的額外授權洽詢。
 
 ### 下一次更新會交代什麼
 
@@ -44,6 +44,6 @@ The Traditional Chinese garden build passed a 23-step local Windows check, inclu
 
 There are 1,334 initial location shots and 5,214 speech entries. The second storytelling pass produced 2,825 recordings for review. An accelerated voice test introduced noise and has been held back. The English story scripts span all 120 chapters and have passed initial structural checks. Dubbing and the separate translation of the full novel are still in progress. The finished game is not publicly released.
 
-The original notice asked readers to apply before quoting. **The current terms allow credited excerpts without an application.** Name CHEN YAO CHUAN, the work and its source URL. Adaptation, separate redistribution and false attribution remain prohibited, subject to [the stated exceptions](LICENSE.md#english). Additional permission requests will be reviewed after the entrance exam.
+The original notice asked readers to apply before quoting. **The current terms allow credited excerpts without an application.** Name 陳耀川（CHEN YAO CHUAN）, the work and its source URL. Adaptation, separate redistribution and false attribution remain prohibited, subject to [the stated exceptions](LICENSE.md#english). Additional permission requests will be reviewed after the entrance exam.
 
 Next I will report on the lantern scene, language settings after restart and the differences between book passages, adapted dialogue and spoken subtitles.

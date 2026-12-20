@@ -1,6 +1,6 @@
 # 園子蓋到哪裡了
 
-**CHEN YAO CHUAN　｜　星海奧拓 StarSea　｜　天河菁英超級聯盟**  
+**陳耀川（CHEN YAO CHUAN）　｜　星海奧拓 StarSea　｜　天河菁英超級聯盟**  
 [回到首頁](README.md)　·　[原始碼導覽](SOURCES.md)　·　[English](#journal)
 
 ## 開發手記 01　學測前，給自己出了一道跨科題
@@ -39,7 +39,7 @@
 
 這些是接下來要交的功課。至於學測，如果大學願意給「會蓋大觀園」一點點加分，我現在就可以開始畫宿舍平面圖。
 
-**寫在交卷以前**　最近課業、學測和園子一起趕進度，我回信可能慢一點。歡迎各大專院校及國立故宮博物院寄信到 [stu310111@shsh.tw](mailto:stu310111@shsh.tw)。依[引用規則](LICENSE.md)註明 CHEN YAO CHUAN、作品名與原始來源就能引用適當片段，免申請。禁止改作、另行散布及冒名。學測結束後才會開始處理額外的授權洽詢。
+**寫在交卷以前**　最近課業、學測和園子一起趕進度，我回信可能慢一點。歡迎各大專院校及國立故宮博物院寄信到 [stu310111@shsh.tw](mailto:stu310111@shsh.tw)。依[引用規則](LICENSE.md)註明 陳耀川（CHEN YAO CHUAN）、作品名與原始來源就能引用適當片段，免申請。禁止改作、另行散布及冒名。學測結束後才會開始處理額外的授權洽詢。
 
 <a id="journal"></a>
 ## Development journal · A question I set myself

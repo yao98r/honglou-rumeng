@@ -1,22 +1,22 @@
 # 紅樓入夢　署名引用授權與權利聲明
 
-**© 2026 CHEN YAO CHUAN. All rights reserved except as granted below.**  
-專案署名　CHEN YAO CHUAN　｜　星海奧拓 StarSea　｜　天河菁英超級聯盟  
+**© 2026 陳耀川（CHEN YAO CHUAN）. All rights reserved except as granted below.**  
+專案署名　陳耀川（CHEN YAO CHUAN）　｜　星海奧拓 StarSea　｜　天河菁英超級聯盟  
 [English terms](#english)　·　[回到首頁](README.md)　·　[來源與範圍](SOURCES.md)
 
 **可以署名引用，無須事先申請。禁止改作、另行散布及冒名。**
 
 ## 1　可以怎麼引用
 
-就本儲存庫中 CHEN YAO CHUAN 享有著作權或有權授權的原創部分，權利人免費、非專屬地允許讀者在自己的獨立作品中，按說明或討論所需，原樣節錄合理篇幅的文字或程式碼等內容，並隨該作品發表。例如在專題報告裡討論路徑搜尋，附上一小段原始碼說明。依以下規則引用，不用寄信申請，也不用等到學測結束。
+就本儲存庫中 陳耀川（CHEN YAO CHUAN） 享有著作權或有權授權的原創部分，權利人免費、非專屬地允許讀者在自己的獨立作品中，按說明或討論所需，原樣節錄合理篇幅的文字或程式碼等內容，並隨該作品發表。例如在專題報告裡討論路徑搜尋，附上一小段原始碼說明。依以下規則引用，不用寄信申請，也不用等到學測結束。
 
-- **作者與來源都要標。** 請在引文旁或可清楚對應的註腳，列出作者 **CHEN YAO CHUAN**、作品《紅樓入夢》及原始來源網址。建議直接使用所引檔案的固定版本連結。
+- **作者與來源都要標。** 請在引文旁或可清楚對應的註腳，列出作者 **陳耀川（CHEN YAO CHUAN）**、作品《紅樓入夢》及原始來源網址。建議直接使用所引檔案的固定版本連結。
 - **分清引用與自己的內容。** 用引號、引文區塊、程式碼框等方式標明節錄範圍。省略部分需清楚標示，不得扭曲原意。
 - 可以直接分享指向本儲存庫的連結。單純連結與重貼檔案的權限不同。
 
 **署名範例**
 
-> CHEN YAO CHUAN，《紅樓入夢》，星海奧拓 StarSea、天河菁英超級聯盟，來源 [github.com/yao98r/honglou-rumeng](https://github.com/yao98r/honglou-rumeng)。
+> 陳耀川（CHEN YAO CHUAN），《紅樓入夢》，星海奧拓 StarSea、天河菁英超級聯盟，來源 [github.com/yao98r/honglou-rumeng](https://github.com/yao98r/honglou-rumeng)。
 
 ## 2　哪些行為沒有授權
 
@@ -32,24 +32,24 @@
 
 本聲明不就公有領域的《紅樓夢》原著、歷史事實、依法不受保護的內容或第三方權利主張專有權。第三方著作、程式庫、引擎、資料與商標依其各自條款處理。本專案採自訂的公開閱讀及署名引用授權，未採標準開源授權。
 
-**誰寫了這份條款？**　我在正心中學數理實驗班念高二，今年課表沒排社會課，我對法律條文也不熟。開放範圍與引用原則由我本人 CHEN YAO CHUAN 決定，條款與引用規則由 **ChatGPT（Codex）代筆撰寫**。本文未經律師審閱。其他個別許可由權利人本人決定。
+**誰寫了這份條款？**　我在正心中學數理實驗班念高二，今年課表沒排社會課，我對法律條文也不熟。開放範圍與引用原則由我本人 陳耀川（CHEN YAO CHUAN） 決定，條款與引用規則由 **ChatGPT（Codex）代筆撰寫**。本文未經律師審閱。其他個別許可由權利人本人決定。
 
 <a id="english"></a>
 ## A Dream of Red Mansions · Limited quotation permission
 
-**© 2026 CHEN YAO CHUAN. Attributed quotations are permitted without prior application. No adaptation, separate redistribution or false claims of authorship.**
+**© 2026 陳耀川（CHEN YAO CHUAN）. Attributed quotations are permitted without prior application. No adaptation, separate redistribution or false claims of authorship.**
 
 ### Permission
 
-For original material in this repository in which CHEN YAO CHUAN owns copyright or has authority to grant rights, the rights holder gives a royalty-free, non-exclusive permission to quote reasonable, unaltered excerpts, including text and code, in an independent work for explanation or discussion, and to publish them as part of that work. No application or waiting period applies to qualifying quotations.
+For original material in this repository in which 陳耀川（CHEN YAO CHUAN） owns copyright or has authority to grant rights, the rights holder gives a royalty-free, non-exclusive permission to quote reasonable, unaltered excerpts, including text and code, in an independent work for explanation or discussion, and to publish them as part of that work. No application or waiting period applies to qualifying quotations.
 
-- **Credit both author and source.** In or near the quotation or in a clearly associated note, include **CHEN YAO CHUAN**, the title *A Dream of Red Mansions* (紅樓入夢) and the original source URL. A permanent link to the quoted revision is recommended.
+- **Credit both author and source.** In or near the quotation or in a clearly associated note, include **陳耀川（CHEN YAO CHUAN）**, the title *A Dream of Red Mansions* (紅樓入夢) and the original source URL. A permanent link to the quoted revision is recommended.
 - Clearly distinguish the quoted material from your own. Mark omissions and preserve the original meaning.
 - You may share a link to this repository.
 
 **Suggested credit**
 
-> CHEN YAO CHUAN, *A Dream of Red Mansions* (紅樓入夢), 星海奧拓 StarSea and 天河菁英超級聯盟. Source [github.com/yao98r/honglou-rumeng](https://github.com/yao98r/honglou-rumeng).
+> 陳耀川（CHEN YAO CHUAN）, *A Dream of Red Mansions* (紅樓入夢), 星海奧拓 StarSea and 天河菁英超級聯盟. Source [github.com/yao98r/honglou-rumeng](https://github.com/yao98r/honglou-rumeng).
 
 ### Limits
 
@@ -63,4 +63,4 @@ Nothing in this notice limits uses or exceptions already permitted by applicable
 
 No exclusive right is claimed over the public-domain novel, historical facts, unprotectable material or rights belonging to others. Third-party materials keep their own terms. This source-available project uses custom quotation terms.
 
-I am a second-year high school student in the mathematics and science experimental class at Sacred Hearts High School. I have no social studies class this year and am unfamiliar with legal drafting. I, CHEN YAO CHUAN, chose the permissions and restrictions. **ChatGPT (Codex) drafted these terms and quotation rules** at my request. This notice has not been reviewed by a lawyer. The rights holder decides any additional permissions.
+I am a second-year high school student in the mathematics and science experimental class at Sacred Hearts High School. I have no social studies class this year and am unfamiliar with legal drafting. I, 陳耀川（CHEN YAO CHUAN）, chose the permissions and restrictions. **ChatGPT (Codex) drafted these terms and quotation rules** at my request. This notice has not been reviewed by a lawyer. The rights holder decides any additional permissions.
