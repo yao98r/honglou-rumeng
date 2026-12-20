@@ -14,6 +14,8 @@
 
 這是限閱的原始碼公開計畫，未採用標準開源授權。提出許可申請時請列明檔名、版本、擬引用段落、用途、刊載處及期間。未收到明確書面授權前，不得將未回覆視作同意。
 
+引用申請請寄至 [stu310111@gmail.com](mailto:stu310111@gmail.com)。現可先來信，學測結束後開始審理。審理開始、收件或回覆收件均不代表同意授權。
+
 ## English
 
 This notice applies to original material in this repository for which CHEN YAO CHUAN owns copyright or has authority to grant rights, including protectable code, design, text, graphics and arrangement. All ungranted rights are reserved. The source is made public for reading on GitHub.
@@ -24,3 +26,5 @@ This notice applies to original material in this repository for which CHEN YAO C
 4. **Scope.** No exclusive right is claimed over the public-domain novel, historical facts, material ineligible for protection or rights belonging to others. Third-party works, marks, libraries, engines and data remain subject to their own terms. See [Sources and scope](SOURCES.md).
 
 This source-available project carries no standard open-source license. In a permission request, identify the file, revision, passage, purpose, publication venue and duration. Silence does not constitute permission.
+
+Email [stu310111@gmail.com](mailto:stu310111@gmail.com) to apply. Requests may be submitted now and will be reviewed after Taiwan’s university entrance exam. Starting a review or acknowledging receipt does not grant permission.
