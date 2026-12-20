@@ -1,0 +1,41 @@
+# 紅樓入夢　更新紀錄
+
+**CHEN YAO CHUAN　｜　星海奧拓 StarSea　｜　天河菁英超級聯盟**  
+[遊戲企劃](ROADMAP.md)　·　[開發手記](NOTES.md)　·　[現行引用規則](LICENSE.md)　·　[English](#english)
+
+## 2026 年 12 月 20 日　第一次公開開發進度
+
+本頁記錄本機測試和公開儲存庫的變更。GitHub 目前提供原創程式碼與說明，完整遊戲尚未公開發行。
+
+| 工作 | 已經確認 | 接下來還要做 |
+| --- | --- | --- |
+| 純遊園 | 繁體中文 Windows 獨立版通過 23 步測試。包含入園、輿圖、翻書、九條路線入口、步行約 17 公尺、存讀、設定和拍照。 | 逐條實走，檢查門檻、碰撞、遮擋、長時間效能和意外重複開啟。 |
+| 引導與存檔 | 程式檢查 2,784 個劇情路線目標，未發現斷路。76 組存讀測試完成個別重開。 | 在遊戲裡走完整段路。能算出路徑和人真的走得過去，是兩項不同的檢查。 |
+| 章回與情榜 | 整理一百二十回、十七個視角，另有全書主線。第六十四回提示已依原文改為寶玉題《五美吟》。 | 持續核對前後文，逐場檢查到場、播放、離開與下一步指引。 |
+| 影片與聲音 | 1,334 段第一輪場景取景素材完成。配音索引有 5,214 段，含 2,826 段旁白或作者讀句、2,388 段人物對話與心語。 | 重拍不合適的鏡位，完成對白鏡頭、字幕、聲畫同步及實際播放測試。 |
+| 旁白 | 第二輪說書人音檔已產出 2,825 段。另測情緒指令，雨夜試句有 10.71 秒與 13.44 秒兩種讀法。 | 有一種顯示卡加速版本出現明顯雜音，暫不採用。逐句檢查字音與停連，保留可回復的版本。 |
+| 英文 | 一百二十回劇情稿都已翻譯，5,214 段口白和欄位完成初步核對，英文試音已開始。 | 校譯、實際錄製和驗聽。原著全文另在逐段翻譯，尚未完成。 |
+| 公開原始碼 | 第一批 143 份程式與說明經遠端逐檔比對，另補多語名稱、開發手記和聯絡方式。 | 按可公開範圍補上後續版本與測試結果。 |
+
+### 引用規則的變更
+
+經過一番天人交戰，我把原本要等我書面回覆的引用流程拿掉了。舊版可以在[歷史版本](https://github.com/yao98r/honglou-rumeng/blob/82d21a23ddb1a3c0944a1e04e645961aec54b878/LICENSE.md)查到。
+
+**現版允許署名引用，免申請。** 原樣引用合理片段請列出 CHEN YAO CHUAN、作品名稱及來源網址。禁止改作、另行散布或冒稱原創。請查看[現行規則與例外](LICENSE.md)。學測結束後再審理超出一般引用範圍的額外授權洽詢。
+
+### 下一次更新會交代什麼
+
+1. 站在瀟湘館門前，鏡頭能不能看見那盞燈。旁白、雨和人的聲音能不能各自聽清楚。
+2. 用繁中和英文找同一條路。換過語言、存檔、重開之後，玩家是不是還在原處。
+3. 同一段話在原著、劇本、字幕和配音裡怎麼對齊。遇到不能直譯的稱呼，會記錄取捨。
+
+<a id="english"></a>
+## 20 December 2026 · First public development report
+
+The Traditional Chinese garden build passed a 23-step local Windows check, including a short walk, the map, book, nine route entries, settings, photo mode and save restoration. Route computation reached all 2,784 story targets. Seventy-six save tests reopened separately. Full walking tests and long-session performance checks are separate tasks.
+
+There are 1,334 initial location shots and 5,214 speech entries. The second storytelling pass produced 2,825 recordings for review. An accelerated voice test introduced noise and has been held back. The English story scripts span all 120 chapters and have passed initial structural checks. Dubbing and the separate translation of the full novel are still in progress. The finished game is not publicly released.
+
+The original notice asked readers to apply before quoting. **The current terms allow credited excerpts without an application.** Name CHEN YAO CHUAN, the work and its source URL. Adaptation, separate redistribution and false attribution remain prohibited, subject to [the stated exceptions](LICENSE.md#english). Additional permission requests will be reviewed after the entrance exam.
+
+Next I will report on the lantern scene, language settings after restart and the differences between book passages, adapted dialogue and spoken subtitles.

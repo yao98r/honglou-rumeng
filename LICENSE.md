@@ -1,30 +1,66 @@
-# 權利聲明 · Rights notice
+# 紅樓入夢　署名引用授權與權利聲明
 
-**© 2026 CHEN YAO CHUAN. All rights reserved.**  
-**《紅樓入夢》所有原創部分保留一切權利。**
+**© 2026 CHEN YAO CHUAN. All rights reserved except as granted below.**  
+專案署名　CHEN YAO CHUAN　｜　星海奧拓 StarSea　｜　天河菁英超級聯盟  
+[English terms](#english)　·　[回到首頁](README.md)　·　[來源與範圍](SOURCES.md)
 
-## 繁體中文
+**可以署名引用，無須事先申請。禁止改作、另行散布及冒名。**
 
-本聲明適用於本儲存庫中由 CHEN YAO CHUAN 享有著作權或有權授權的原創部分，包括受保護的程式碼、設計、文字、圖形及編排。權利人保留所有未明文授予的權利。公開原始碼是為了讓讀者在 GitHub 閱覽。
+## 1　可以怎麼引用
 
-1. **引用須另獲書面同意。** 不論長短、用途或是否營利，引用或節錄前均須另行取得 CHEN YAO CHUAN 的事前書面同意。僅註明出處、作者或連結，不能取代同意。
-2. **禁止改作與另行散布。** 未經事前書面授權，不得修改、翻譯、改編、建立衍生作品、重製、轉載、鏡像、再發布、另行散布、再授權、整合至其他專案或作商業利用。引用許可僅及於同意書所列範圍。
-3. **法律與 GitHub 平台保留的權限。** 以上限制不排除適用法律本已允許的使用與例外，也不縮減依 [GitHub 服務條款 D.4、D.5](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#5-license-grant-to-other-users) 授予平台與使用者的權利，包含平台功能所允許的閱覽、使用、展示、表演及站內 Fork 重製。站內 Fork 並未單獨授予對外改作或另行散布的許可。
-4. **權利範圍。** 不就公有領域的《紅樓夢》原著、歷史事實、依法不受保護的內容或屬於第三人的權利主張專有權。第三方著作、商標、程式庫、引擎及資料依其各自條款處理。詳見 [來源與範圍](SOURCES.md)。
+就本儲存庫中 CHEN YAO CHUAN 享有著作權或有權授權的原創部分，權利人免費、非專屬地允許讀者在自己的獨立作品中，按說明或討論所需，原樣節錄合理篇幅的文字或程式碼等內容，並隨該作品發表。例如在專題報告裡討論路徑搜尋，附上一小段原始碼說明。依以下規則引用，不用寄信申請，也不用等到學測結束。
 
-這是限閱的原始碼公開計畫，未採用標準開源授權。提出許可申請時請列明檔名、版本、擬引用段落、用途、刊載處及期間。未收到明確書面授權前，不得將未回覆視作同意。
+- **作者與來源都要標。** 請在引文旁或可清楚對應的註腳，列出作者 **CHEN YAO CHUAN**、作品《紅樓入夢》及原始來源網址。建議直接使用所引檔案的固定版本連結。
+- **分清引用與自己的內容。** 用引號、引文區塊、程式碼框等方式標明節錄範圍。省略部分需清楚標示，不得扭曲原意。
+- 可以直接分享指向本儲存庫的連結。單純連結與重貼檔案的權限不同。
 
-引用申請請寄至 [stu310111@gmail.com](mailto:stu310111@gmail.com)。現可先來信，學測結束後開始審理。審理開始、收件或回覆收件均不代表同意授權。
+**署名範例**
 
-## English
+> CHEN YAO CHUAN，《紅樓入夢》，星海奧拓 StarSea、天河菁英超級聯盟，來源 [github.com/yao98r/honglou-rumeng](https://github.com/yao98r/honglou-rumeng)。
 
-This notice applies to original material in this repository for which CHEN YAO CHUAN owns copyright or has authority to grant rights, including protectable code, design, text, graphics and arrangement. All ungranted rights are reserved. The source is made public for reading on GitHub.
+## 2　哪些行為沒有授權
 
-1. **Quotations require separate written consent.** Obtain prior written consent from CHEN YAO CHUAN for any quotation or excerpt, regardless of length, purpose or commercial intent. Attribution or a link alone cannot substitute for permission.
-2. **No adaptation or redistribution.** Without prior written authorization, you may not modify, translate, adapt, make derivative works, copy, republish, mirror, redistribute, sublicense, incorporate the material into other projects or exploit it commercially. Permission to quote covers only the agreed scope.
-3. **Rights under law and on GitHub.** These restrictions leave intact uses and exceptions already permitted by applicable law, as well as the rights granted to GitHub and its users under [sections D.4 and D.5 of the GitHub Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#5-license-grant-to-other-users). These include viewing, use, display, performance and reproduction by forking within the service as permitted by its functionality. A GitHub fork alone grants no additional permission to adapt or redistribute the material elsewhere.
-4. **Scope.** No exclusive right is claimed over the public-domain novel, historical facts, material ineligible for protection or rights belonging to others. Third-party works, marks, libraries, engines and data remain subject to their own terms. See [Sources and scope](SOURCES.md).
+- **禁止改作。** 不得修改、翻譯、改編、製作衍生版本或將程式片段當成功能整合至其他專案。署名不會使這些行為自動取得授權。
+- **禁止另行散布。** 除前述隨獨立作品發表的合規引文外，不得另行上傳、轉載、鏡像、打包、販售、轉授權或散布本作及其檔案。也不得拆成多段引用來重建或替代原作。
+- **禁止冒名。** 不得移除作者資訊、冒稱自己或他人是原作者、將本作當成自己的成果提交，或暗示權利人、學校或其他單位為你的使用背書。
 
-This source-available project carries no standard open-source license. In a permission request, identify the file, revision, passage, purpose, publication venue and duration. Silence does not constitute permission.
+除本聲明明文授予的引用權與法律或平台本已允許的使用外，權利人保留其餘權利。欲洽詢其他用途，請另行取得明確書面同意。可先致信 [stu310111@gmail.com](mailto:stu310111@gmail.com)，我會在學測結束後開始處理額外授權洽詢。收件、回覆收件或未回覆均不代表另行授權。
 
-Email [stu310111@gmail.com](mailto:stu310111@gmail.com) to apply. Requests may be submitted now and will be reviewed after Taiwan’s university entrance exam. Starting a review or acknowledging receipt does not grant permission.
+## 3　法律、平台與第三方的權利
+
+本聲明不排除適用法律本已允許的使用或例外，包括符合法定條件的引用與合理使用。也不縮減依 [GitHub 服務條款 D.4、D.5](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#5-license-grant-to-other-users) 授予平台及使用者的權利，包括服務功能所允許的閱覽、使用、展示、表演及站內 Fork 重製。站內 Fork 本身不授予對外改作或另行散布的許可。
+
+本聲明不就公有領域的《紅樓夢》原著、歷史事實、依法不受保護的內容或第三方權利主張專有權。第三方著作、程式庫、引擎、資料與商標依其各自條款處理。本專案採自訂的公開閱讀及署名引用授權，未採標準開源授權。
+
+**誰寫了這份條款？**　我在正心中學數理實驗班念高二，今年課表沒排社會課，我對法律條文也不熟。開放範圍與引用原則由我本人 CHEN YAO CHUAN 決定，條款與引用規則由 **ChatGPT（Codex）代筆撰寫**。本文未經律師審閱。其他個別許可由權利人本人決定。
+
+<a id="english"></a>
+## A Dream of Red Mansions · Limited quotation permission
+
+**© 2026 CHEN YAO CHUAN. Attributed quotations are permitted without prior application. No adaptation, separate redistribution or false claims of authorship.**
+
+### Permission
+
+For original material in this repository in which CHEN YAO CHUAN owns copyright or has authority to grant rights, the rights holder gives a royalty-free, non-exclusive permission to quote reasonable, unaltered excerpts, including text and code, in an independent work for explanation or discussion, and to publish them as part of that work. No application or waiting period applies to qualifying quotations.
+
+- **Credit both author and source.** In or near the quotation or in a clearly associated note, include **CHEN YAO CHUAN**, the title *A Dream of Red Mansions* (紅樓入夢) and the original source URL. A permanent link to the quoted revision is recommended.
+- Clearly distinguish the quoted material from your own. Mark omissions and preserve the original meaning.
+- You may share a link to this repository.
+
+**Suggested credit**
+
+> CHEN YAO CHUAN, *A Dream of Red Mansions* (紅樓入夢), 星海奧拓 StarSea and 天河菁英超級聯盟. Source [github.com/yao98r/honglou-rumeng](https://github.com/yao98r/honglou-rumeng).
+
+### Limits
+
+No permission is given to modify, translate, adapt, make derivatives or integrate the code as functioning parts of other projects. Apart from compliant excerpts published with an independent work, no reposting, mirroring, repackaging, sale, sublicensing or separate redistribution is permitted. Do not reconstruct the work through serial excerpts, remove authorship information, claim another person’s work as your own, misattribute authorship or imply endorsement.
+
+All ungranted rights are reserved. For uses requiring additional permission, obtain express written authorization. Contact [stu310111@gmail.com](mailto:stu310111@gmail.com) for such enquiries. I will start reviewing those after the university entrance exam. Receipt, acknowledgement and silence do not confer additional rights.
+
+### Existing rights and drafting credit
+
+Nothing in this notice limits uses or exceptions already permitted by applicable law or the rights of GitHub and its users under [sections D.4 and D.5 of the GitHub Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#5-license-grant-to-other-users), including viewing, using, displaying, performing and reproducing by forking as allowed within the service. A fork alone grants no additional rights to adapt or redistribute elsewhere.
+
+No exclusive right is claimed over the public-domain novel, historical facts, unprotectable material or rights belonging to others. Third-party materials keep their own terms. This source-available project uses custom quotation terms.
+
+I am a second-year high school student in the mathematics and science experimental class at Sacred Hearts High School. I have no social studies class this year and am unfamiliar with legal drafting. I, CHEN YAO CHUAN, chose the permissions and restrictions. **ChatGPT (Codex) drafted these terms and quotation rules** at my request. This notice has not been reviewed by a lawyer. The rights holder decides any additional permissions.

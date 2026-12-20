@@ -22,6 +22,7 @@
 - 以 [Unreal Engine](https://www.unrealengine.com/eula/unreal) 製作。此處只有專案端程式，排除 Epic 引擎本體、引擎原始碼、編輯器工具、二進位及素材庫。配置節錄已移除本機設定與識別資訊。
 - 部分製作腳本以 [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh)、[LivePortrait](https://github.com/KlingAIResearch/LivePortrait)、[PyTorch](https://pytorch.org/) 或 [FFmpeg](https://ffmpeg.org/) 等外部元件為前提。這些專案各有授權，本儲存庫不包含其程式、權重或訓練資料。
 - 公開版省略人物參考、附件、字型、模型、音訊、影片、關卡、小說全文、建置產品、私有素材與各類憑證。部分手工整理的資料和腳本尚未推送。原始碼用於閱讀，單獨取得本庫無法重建可玩版本。
+- 首頁「通靈寶玉」四格表情包由 ChatGPT 的圖像生成工具為本企劃繪製，供開發手記使用。它不代表實機中的人物或遊園畫面。
 - 使用 AI 輔助製作與校對。權利聲明只涵蓋依法受保護且權利人有權授權的部分。讀者使用平台之權利見 [GitHub 條款](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#5-license-grant-to-other-users)。
 
 ## Reading the code
