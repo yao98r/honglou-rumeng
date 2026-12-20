@@ -1,0 +1,29 @@
+{
+    "FileVersion": 3,
+    "EngineAssociation": "5.9",
+    "Category": "Games",
+    "Description": "紅樓入夢 · 程甲本情榜與宅園漫遊",
+    "Modules": [
+        {
+            "Name": "Honglou",
+            "Type": "Runtime",
+            "LoadingPhase": "Default"
+        }
+    ],
+    "Plugins": [
+        {
+            "Name": "WmfMedia",
+            "Enabled": true,
+            "PlatformAllowList": [
+                "Win64"
+            ]
+        },
+        {
+            "Name": "EnhancedInput",
+            "Enabled": true
+        }
+    ],
+    "TargetPlatforms": [
+        "Windows"
+    ]
+}
