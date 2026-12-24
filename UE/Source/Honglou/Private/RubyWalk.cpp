@@ -70,7 +70,7 @@ struct Navigator::Impl {
     double Left=0.,Grace=0.,Linger=0.,Still=0.,Lost=0.,Lock=0.,Facing=0.,Aim=0.;
     bool Auto=false;
     struct Camera {
-        bool Controlled=false, Enabled=false, Inside=false, Side=false, HasHeading=false;
+        bool Controlled=false, Enabled=false, Inside=false, Side=false, HasHeading=false, First=false;
         double Manual=0., Reset=0., Aim=0., Basis=0., Last=0., Hold=0., Ease=0.;
         double PrevRight=0., PrevForward=0.;
         bool AlignRoute() const { return !Controlled || (Enabled && Manual<=0.); }
@@ -393,9 +393,10 @@ std::vector<Point> Navigator::Route(Point a,Point b,bool smooth) {
     const int src=NodeAt(a),dst=NodeAt(b);
     if (src<0 || dst<0) return {};
     if (a==b) return {a};
-    if (D2(a,b)<16. && Visible(a,b)) return {a,b};
-    auto route=Core->Corridor(a,b,Core->Search(src,dst));
-    if (smooth) route=Core->Simplify(route);
+    const bool direct=D2(a,b)<16. && Visible(a,b);
+    auto route=direct?std::vector<Point>{a,b}:Core->Corridor(a,b,Core->Search(src,dst));
+    if (smooth && !direct) route=Core->Simplify(route);
+    if (smooth && ShapePassages && route.size()>1) ShapePassages(route,*this);
     if (Audit(route)!=-1) return {};
     return route;
 }
@@ -429,18 +430,47 @@ bool Navigator::Reset(Point p,double yaw,double pitch) {
 void Navigator::SetDistanceKm(double km) {
     if (std::isfinite(km)) Core->S.DistanceKm=std::max(0.,km);
 }
-void Navigator::CameraMode(bool walking,bool assist,bool indoors) {
+void Navigator::CameraMode(bool walking,bool assist,bool indoors,bool firstPerson) {
     auto& c=Core->View;
-    if (c.Controlled!=walking || c.Enabled!=(walking && assist)) {
+    if (c.Controlled!=walking || c.Enabled!=(walking && assist) || c.First!=firstPerson) {
         c.Side=false;c.Hold=c.Reset=c.Manual=c.Ease=0.;
         c.PrevRight=c.PrevForward=0.;
         if (!walking || !assist) Core->Facing=0.;
     }
-    c.Controlled=walking;c.Enabled=walking && assist;c.Inside=indoors;
+    c.Controlled=walking;c.Enabled=walking && assist;c.Inside=indoors;c.First=firstPerson;
+}
+bool Navigator::Tracking() const {
+    const auto& v=Core->View;
+    return v.Enabled && v.Manual<=0.;
+}
+Point Navigator::Sight(double metres) const {
+    const Point start=State().At;
+    Point p=start;
+    for(std::size_t j=Cursor();j<Waypoints().size() && metres>.0001;++j) {
+        const Point next=Waypoints()[j];
+        if (next.Level!=start.Level)break;
+        const double span=Dist(p,next);
+        if (span<.0001)continue;
+        const Point to=span>metres?Interpolate(p,next,metres/span):next;
+        if (!Visible(start,to)) {
+            // Keep the corner in frame until its far side is actually in view.
+            double lo=0.,hi=1.;
+            for(int k=0;k<6;++k) {
+                const double t=(lo+hi)*.5;
+                if(Visible(start,Interpolate(p,to,t)))lo=t;else hi=t;
+            }
+            return Interpolate(p,to,lo);
+        }
+        // At a hairpin the next branch may end behind the camera. Aim for
+        // the turn until the traveller is on the other side of its apex.
+        if(D2(start,to)<D2(start,p)*.60)break;
+        metres-=span;p=to;
+    }
+    return p;
 }
 void Navigator::CentreView() {
     auto& c=Core->View;
-    c.Aim=c.HasHeading?c.Last:Core->S.Yaw;
+    c.Aim=c.HasHeading && !c.First?c.Last:Core->S.Yaw;
     if (Following() && Cursor()<Waypoints().size()) {
         const auto& q=Waypoints()[Cursor()];
         const auto& p=State().At;
@@ -479,7 +509,10 @@ void Navigator::Impl::Install(std::vector<Point> line,Goal goal,bool follow) {
 void Navigator::Impl::Arrive(Navigator& nav) {
     do {
         Arrivals.push_back(Current);
-        if (Auto && Current.Id>=0 && View.AlignRoute()) {Aim=Current.Yaw;Facing=.97;}
+        if (Auto && Current.Id>=0 && View.AlignRoute()) {
+            Aim=Current.Yaw;Facing=.97;
+            View.HasHeading=true;View.Last=Aim;
+        }
         ++Version;
         Left=0.;Next=0;Path.clear();Tails.clear();
         if (Queue.empty()) {
@@ -619,6 +652,10 @@ bool Navigator::Impl::Take(Navigator& nav,Point q,bool allowSwitch) {
         const int id=nav.Blocking(q);
         if (id>=0) {S.Blocked=id;return false;}
     }
+    // Manual walking also has to respect a swinging leaf away from the door
+    // plane. Allow escape when a moving panel already overlaps the walker.
+    if(allowSwitch && nav.PanelBetween && nav.PanelBetween(a,q,.105)
+        && !nav.PanelBetween(a,a,.105))return false;
     S.At=q;
     return true;
 }
@@ -648,7 +685,7 @@ void Navigator::Impl::AutoStep(Navigator& nav,double dt,bool fast) {
     };
     if (Grace<=0. && nav.DoorAhead && nav.OpenDoor) {
         Point a=S.At;
-        double look=2.02;
+        double look=fast?3.68:2.55;
         for (std::size_t j=Next;j<std::min(Next+6,Path.size()) && look>.0001;++j) {
             const Point b=Path[j];
             if (b.Level!=a.Level) break;
@@ -664,21 +701,23 @@ void Navigator::Impl::AutoStep(Navigator& nav,double dt,bool fast) {
     for (int pass=0;step>.00003 && Next<Path.size() && pass<24;++pass) {
         const Point q=Path[Next],p=S.At;
         const double amount=Dist(p,q);
-        if (amount>.00008 && !aligned && View.AlignRoute() && View.Reset<=0.) {
-            Point last=q,bearing=q;
-            double look=(fast?2.29:1.46)-amount;
-            for (std::size_t j=Next+1;j<Path.size() && look>0.;++j) {
-                const double span=Dist(last,Path[j]);
-                if (span>.0001) {
-                    bearing=Interpolate(last,Path[j],std::min(1.,look/span));
-                    look-=span;
-                }
-                last=Path[j];
+        if (amount>.00008 && !aligned && View.AlignRoute()) {
+            Point bearing=nav.Sight(fast?3.28:2.05);
+            if(D2(p,bearing)<1.e-8)bearing=q;
+            const double yaw=std::atan2(p.X-bearing.X,p.Z-bearing.Z);
+            const bool reset=View.Reset>0.;
+            const double speed=reset?5.15:(View.Inside?2.81:3.18);
+            Turn(yaw,dt,reset?10.2:8.15,speed);
+            const double horizon=View.Controlled?(View.First?-.042:(View.Inside?.016:.007)):-.048;
+            const double tiltRate=reset?2.7:.84;
+            S.Pitch+=std::clamp((horizon-S.Pitch)*(1.-std::exp(-dt*(reset?9.5:3.4))),-tiltRate*dt,tiltRate*dt);
+            if(View.Controlled) {
+                // Near a blind bend, finish turning before advancing out of view.
+                // Do not slow a traveller who has deliberately turned to look around.
+                const double error=std::abs(Wrap(yaw-S.Yaw));
+                step*=std::clamp((1.31-error)/.94,0.,1.);
+                if(step<.00003)return;
             }
-            const double speed=View.Controlled?(View.Inside?1.72:2.32):3.26;
-            Turn(std::atan2(p.X-bearing.X,p.Z-bearing.Z),dt,View.Controlled?5.3:7.65,speed);
-            const double horizon=View.Controlled?(View.Inside?.016:.007):-.048;
-            S.Pitch+=std::clamp((horizon-S.Pitch)*(1.-std::exp(-dt*2.55)),-.72*dt,.72*dt);
             aligned=true;
         }
         double n=std::min({.081,.5/G.Resolution,step,amount});
@@ -702,8 +741,10 @@ void Navigator::Impl::AdvanceCamera(double dt) {
     auto& v=View;
     v.Manual=std::max(0.,v.Manual-dt);
     if (v.Reset>0.) {
-        Turn(v.Aim,dt,10.2,5.15);
-        S.Pitch+=std::clamp(((v.Inside?.016:.007)-S.Pitch)*(1.-std::exp(-dt*9.5)),-2.7*dt,2.7*dt);
+        if(!Auto || !v.AlignRoute()) {
+            Turn(v.Aim,dt,10.2,5.15);
+            S.Pitch+=std::clamp(((v.First?0.:(v.Inside?.016:.007))-S.Pitch)*(1.-std::exp(-dt*9.5)),-2.7*dt,2.7*dt);
+        }
         v.Reset=std::max(0.,v.Reset-dt);
     }
 }
@@ -712,11 +753,13 @@ void Navigator::Impl::AdjustCamera(Point prior,double right,double forward,doubl
     if (!v.Controlled || S.Moved<=.0001) return;
     const double heading=std::atan2(prior.X-S.At.X,prior.Z-S.At.Z);
     if (forward>=0.) {
-        v.Last=heading;
+        // After a guided arrival C must face the destination, not the blank
+        // wall at the end of the last corridor we walked through.
+        v.Last=Facing>0.?Aim:heading;
         v.HasHeading=true;
     }
     // Route steering has its own look-ahead, it must not fight free look.
-    if (!v.Enabled || v.Manual>0. || v.Reset>0. || Auto || forward<0. ||
+    if (!v.Enabled || v.First || v.Manual>0. || v.Reset>0. || Auto || forward<0. ||
         (std::abs(right)<.001 && std::abs(forward)<.001)) return;
     const double horizon=v.Inside?.016:.007;
     v.Ease=std::min(1.,v.Ease+dt*2.3);
@@ -726,10 +769,11 @@ void Navigator::Impl::AdjustCamera(Point prior,double right,double forward,doubl
     // fixed world heading even when the key stays down for a long time.
     if (v.Side && v.Hold>.14) {
         const double wanted=Wrap(v.Basis-std::atan2(right,forward));
-        Turn(wanted,dt,4.6,v.Inside?1.65:2.1);
-    } else if (forward>0. && !v.Side && v.Hold>.24 && std::abs(Wrap(heading-S.Yaw))<1.13) {
+        const bool sliding=std::abs(Wrap(heading-wanted))>.49;
+        Turn(sliding?heading:wanted,dt,4.6,v.Inside?1.65:2.1);
+    } else if (forward>0. && !v.Side && v.Hold>.15) {
         // Smoothly pick up the accepted bearing when sliding past a wall.
-        Turn(heading,dt,2.4,.67);
+        Turn(heading,dt,4.6,1.96);
     }
 }
 void Navigator::Tick(double dt,double right,double forward,bool fast,double bob) {
@@ -749,7 +793,7 @@ void Navigator::Tick(double dt,double right,double forward,bool fast,double bob)
         const double shift=(fast?6.36:2.79)*dt;
         right/=axis;forward/=axis;
         auto& v=c.View;
-        const bool side=v.Enabled && v.Manual<=0. && forward>=0. && std::abs(right)>.001;
+        const bool side=v.Enabled && !v.First && v.Manual<=0. && forward>=0. && std::abs(right)>.001;
         if (v.Side!=side || v.PrevRight!=right || v.PrevForward!=forward) {
             v.Hold=0.;v.Basis=s.Yaw;
         }

@@ -1,6 +1,6 @@
 #if !defined(RUBY_WORLD_OFFLINE)
-#include "RubyLanguage.h"
 #include "RubyWorld.h"
+#include "RubyLanguage.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"

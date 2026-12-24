@@ -77,6 +77,17 @@ struct FRubyPhotoTest
     int32 Index=0,State=0,First=0,End=MAX_int32,MinFrames=25,Segment=0;
     bool bResume=false;
     FRubyDolly Reel;
+    int32 PlateAttempts=0;
+    void RestartPlate(FRubyJourney& J,const TCHAR* Why)
+    {
+        // A broken pipe may leave a playable but truncated temporary MP4.
+        // Only Stop() may publish, after accounting for every requested frame.
+        if(Reel.Screen || Reel.Child.IsValid() || Reel.Sender || Reel.Reader)Reel.Stop();
+        if(++PlateAttempts>2){Finish(J,false,FString(Why)+TEXT(" ")+Active);return;}
+        Log(FString::Printf(TEXT("RETRY\t%s\tattempt=%d\tframes=%d\t%s"),*Active,PlateAttempts,Reel.Written,Why));
+        if(GEngine)GEngine->ForceGarbageCollection(true);
+        State=0;Timer=0.;Frame.Reset();
+    }
     double Settle=1.5;
     RubyProof::FSample Frame;
     double Started=FPlatformTime::Seconds(),Timer=0.;
@@ -393,7 +404,8 @@ struct FRubyPhotoTest
         }
         if(Reel.Issued<Reel.Total && Reel.Issued-Reel.Written<8)
         {
-            if(!J.Nav.Walkable(J.Nav.State().At) || !J.Company->bVisible){Finish(J,false,TEXT("walker not visible"));return;}
+            const bool ExpectVeil=!J.Pref.bFirstPerson && J.ChaseCm>49. && !J.bZoom && !J.PC.Doors->IsSeated();
+            if(!J.Nav.Walkable(J.Nav.State().At) || J.Company->bVisible!=ExpectVeil){Finish(J,false,TEXT("walker visibility or position"));return;}
             if(Reel.Issued%48==0)Log(FString::Printf(TEXT("WALKING\t%d\t%.3f\t%.2f\t%.2f"),Reel.Issued,J.Nav.State().DistanceKm,J.Company->Stride,J.Company->Walking));
             Reel.Screen->CaptureThisFrame(nullptr);++Reel.Issued;
         }
@@ -412,14 +424,16 @@ struct FRubyPhotoTest
         if (Set==TEXT("scenery") && State==3)
         {
             Timer+=Dt;
-            if(Timer>300. || !Reel.Pull()){Finish(J,false,TEXT("recording error ")+Active);return;}
+            if(Timer>300. || !Reel.Pull()){RestartPlate(J,TEXT("recording error"));return;}
             const auto& View=Views[Index];
             Reel.Capture(J,View.Camera,View.Aim,View.Fov);
             if(Reel.Written>=Reel.Total)
             {
-                if(!Reel.Stop()){Finish(J,false,TEXT("encoder incomplete ")+Active);return;}
+                if(!Reel.Stop()){RestartPlate(J,TEXT("encoder incomplete"));return;}
                 Log(FString::Printf(TEXT("FILM\t%s\tframes=%d\tseconds=%.3f\tsite=%d"),*Active,Reel.Written,Frame.Seconds(),View.Site));
+                PlateAttempts=0;
                 ++Index;State=0;
+                if(GEngine && Index%6==0)GEngine->ForceGarbageCollection(true);
             }
             return;
         }
@@ -488,7 +502,7 @@ struct FRubyPhotoTest
         if(Set==TEXT("scenery"))
         {
             if (Frame.Count<16 || Frame.Seconds()<Settle)return;
-            if(!Reel.Begin(Dir/(Active+TEXT(".mp4")),Views[Index].Site,MinFrames)){Finish(J,false,TEXT("no camera ")+Active);return;}
+            if(!Reel.Begin(Dir/(Active+TEXT(".mp4")),Views[Index].Site,MinFrames)){RestartPlate(J,TEXT("no camera"));return;}
             Frame.Reset();Timer=0.;State=3;return;
         }
         if (Frame.Count<MinFrames || Frame.Seconds()<Settle) return;
@@ -530,7 +544,7 @@ void FRubyJourney::TestArrival(int32 Id)
     }
 }
 #else
-void FRubyJourney::TestTick(float) {}
+#include "RubyPackagedTest.inl"
 void FRubyJourney::TestArrival(int32) {}
 #endif
 

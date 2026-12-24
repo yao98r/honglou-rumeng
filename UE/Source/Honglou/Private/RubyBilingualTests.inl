@@ -1,4 +1,4 @@
-// Runs in the non-shipping game with an isolated Cabinet. Exercise both
+// Runs with an isolated Cabinet in editor and packaged play. Exercise both
 // language routes, physical key bindings, source anchors and cue timing.
 int32 SamplesSeen=0;
 double Stamp=0.;
@@ -99,10 +99,19 @@ void LanguageCheck(FRubyJourney& J,float Dt)
         Verify(BoundFilmKey(J,EKeys::P) && J.Mode==JourneyMode::Photo,TEXT("photo"));return;
     case 24:
         if(!BoundFilmKey(J,EKeys::P)){Finish(J,false,TEXT("photo return"));return;}
-        Verify(J.Mode==JourneyMode::Walk && J.Company->bVisible,TEXT("en-restore"));return;
+        if(J.Mode!=JourneyMode::Walk || !J.Company->bVisible || V.bFirstPerson)
+        {Finish(J,false,TEXT("restore third person"));return;}
+        Verify(BoundFilmKey(J,EKeys::V) && V.bFirstPerson && J.Mode==JourneyMode::Walk &&
+            !Player.bVisible && J.ChaseCm==0. && J.PC.Eye->GetActorLocation().Equals(J.PC.Doors->EyeCm(J.Nav.State()),.01)
+            && T.Beat().Key==OpeningKey,TEXT("en-first-person"));return;
     case 25:
-        if(!BoundFilmKey(J,EKeys::M)){Finish(J,false,TEXT("M not bound"));return;}
-        Verify(J.Atlas.IsOpen(),TEXT("en-atlas"));return;
+        if(!V.bFirstPerson || Player.bVisible || !BoundFilmKey(J,EKeys::M))
+        {Finish(J,false,TEXT("story map from first person"));return;}
+        Verify(J.Atlas.IsOpen() && J.Atlas.FindText(TEXT("Mount Yuanmu"))==1069 &&
+               J.Atlas.FindText(TEXT("元墓"))==1069 && J.Atlas.FindText(TEXT("沁芳亭"))==22 &&
+               J.Atlas.FindText(TEXT("Fragrant Infusion Pavilion"))==22 &&
+               J.Atlas.FindText(TEXT("Daiyu's Bedroom"))==45 && J.Atlas.FindText(TEXT("120"))>=0 &&
+               J.Atlas.FindText(TEXT("瀟湘館"))==33 && J.Atlas.FindText(TEXT("Bamboo Lodge"))==33,TEXT("en-atlas"));return;
     case 26:
         J.HidePanels();J.DrawTale(StorySheet::Scene);
         if(!J.Folio.HandleKey(EKeys::L)){Finish(J,false,TEXT("L in script"));return;}
@@ -112,7 +121,7 @@ void LanguageCheck(FRubyJourney& J,float Dt)
         // Exercise the procedural channels while the offscreen application is muted.
         FApp::SetVolumeMultiplier(0.f);
         V.Master=.80;V.Narration=.79;V.Dialogue=.63;
-        Verify(V.bEnglish && J.bPlaying() && T.bNear && T.Beat().Key==OpeningKey,TEXT("en-ready"));return;
+        Verify(V.bEnglish && V.bFirstPerson && !Player.bVisible && J.bPlaying() && T.bNear && T.Beat().Key==OpeningKey,TEXT("en-ready"));return;
     case 28:
         if(Wait==0)
         {
@@ -150,13 +159,27 @@ void LanguageCheck(FRubyJourney& J,float Dt)
     case 34:{
         FRubyCabinet Read;
         if(!Read.Open(J.Cabinet.Folder) || !Read.Settings.bEnglish || !Read.Settings.bEnglishSubs ||
-           !Read.Settings.bEnglishSpeech || !Read.Settings.bAssistCamera || Read.Settings.BookLanguage!=2)
+           !Read.Settings.bEnglishSpeech || !Read.Settings.bAssistCamera || !Read.Settings.bFirstPerson || Read.Settings.BookLanguage!=2)
         {Finish(J,false,TEXT("preferences after reopening"));return;}
         if(!J.Save(3) || !J.Folio.HandleKey(EKeys::L) || !J.Load(3) || T.Beat().Key!=OpeningKey || T.Phase!=1)
         {Finish(J,false,TEXT("cross-language save"));return;}
         Verify(!T.bEnglish && V.BookLanguage==2,TEXT("zh-saved"));return;}
+    case 35:
+        if(!J.ShowSource() || !J.Reader.IsOpen()){Finish(J,false,TEXT("reopened source"));return;}
+        J.Reader.Open(120);
+        Verify(J.Reader.HandleKey(EKeys::End) && V.BookLanguage==2,TEXT("120-parallel"));return;
+    case 36:
+        J.Reader.HandleKey(EKeys::Escape);
+        Verify(T.Step==5 && T.Phase==1 && J.DramaUI(),TEXT("return-from-120"));return;
+    case 37:
+        J.ScriptKey(EKeys::K);
+        Verify(T.Active() && J.Mode==JourneyMode::Walk && V.bFirstPerson && !Player.bVisible &&
+               T.Beat().Key==OpeningKey,TEXT("zh-first-after-film"));return;
+    case 38:
+        Verify(BoundFilmKey(J,EKeys::V) && !V.bFirstPerson && J.Mode==JourneyMode::Walk &&
+               Player.bVisible && T.Beat().Key==OpeningKey && T.Phase==1,TEXT("zh-third-after-film"));return;
     default:
-        Finish(J,true,TEXT("language / index / intro / search / parallel reader / camera / save / four audio and subtitle combinations / live audio consumption / pause and resume"));
+        Finish(J,true,TEXT("language / index / intro / search / parallel reader / V camera before and after film / story M / save / four audio and subtitle combinations / live audio consumption / pause and resume"));
         return;
     }
 }

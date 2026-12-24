@@ -107,7 +107,8 @@ void FRubyCompany::Walk(float Dt)
 {
     Time+=FMath::Clamp(double(Dt),0.,.12);
     using Mode=FRubyJourney::EMode;
-    const bool Visible=J.bStarted && J.Mode==Mode::Walk && !J.bZoom && !J.PC.Doors->IsSeated();
+    const bool Visible=J.bStarted && J.Mode==Mode::Walk && !J.Pref.bFirstPerson && J.ChaseCm>49.
+        && !J.bZoom && !J.PC.Doors->IsSeated();
     Show(Visible);
     if(!bVisible)return;
     const auto& P=J.Nav.State();
@@ -151,7 +152,7 @@ void FRubyCompany::Walk(float Dt)
     Set(TEXT("Pace"),FVector(Wave,Fall,Breath));
     const FVector Daylight[]={FVector(.76,.76,.78),FVector(1.08,1.1,1.09),FVector(.88,.69,.53),FVector(.22,.33,.42)};
     Set(TEXT("Colour"),Daylight[FMath::Clamp(int32(J.Pref.Hour),0,3)]*(J.bInside?.69:1.));
-    Silk->SetScalarParameterValue(TEXT("Presence"),float(.365+.428*Space));
+    Silk->SetScalarParameterValue(TEXT("Presence"),float((.365+.428*Space)*FMath::SmoothStep(49.,132.,J.ChaseCm)));
 }
 
 void FRubyCompany::Close()

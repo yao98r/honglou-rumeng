@@ -34,3 +34,9 @@ Follow a walk through `RubyWalk`, `RubyDoors` and `RubyAtlas`. For the story, fo
 The Chengjia edition is the literary basis for this interpretation. Its text, later transcriptions, original game adaptations and third-party components have distinct rights. The character selection and spatial reconstruction are creative interpretations. The project uses AI-assisted workflows.
 
 The public snapshot excludes engine and editor code, external packages, weights, fonts, reference images, manuscript files, archive data, media, levels, private settings and packaged builds. Some scripts depend on those inputs. You may adapt and redistribute the original code under MIT. A complete build requires additional assets. [Read the full terms](LICENSE.md).
+
+## v7　從遊園測試看鏡頭 · Camera checks
+
+在 [RubyWalk.cpp](UE/Source/Honglou/Private/RubyWalk.cpp) 看視線、距離與轉彎如何計算，在 [RubyDoorsCore.h](UE/Source/Honglou/Private/RubyDoorsCore.h) 看門扇移動時的碰撞判斷。[RambleCheck.inl](tools/RambleCheck.inl) 是純遊園封裝的實機測試，使用獨立存檔。[RubyBilingualTests.inl](UE/Source/Honglou/Private/RubyBilingualTests.inl) 另測劇情播放、兩種語言和返回園林。
+
+The Free Roam test exercises the packaged game with separate saves. The story checks cover playback, voice and subtitle changes and the camera on return. These tests depend on assets outside the public source tree.

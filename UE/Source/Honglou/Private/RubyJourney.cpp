@@ -69,6 +69,10 @@ void FRubyJourney::Begin()
 {
 #if !UE_BUILD_SHIPPING
     bTesting=FParse::Param(FCommandLine::Get(),TEXT("RubyQA"));
+#else
+    FString PrivateProfile;
+    bTesting=FParse::Param(FCommandLine::Get(),TEXT("StoryProbe")) &&
+             FParse::Value(FCommandLine::Get(),TEXT("-UserDir="),PrivateProfile) && !PrivateProfile.IsEmpty();
 #endif
     Cabinet.Open(bTesting?FPaths::ProjectSavedDir()/TEXT("RubyTests/Isolated"):FString());
     if (bTesting)
@@ -478,7 +482,7 @@ void FRubyJourney::Enter(int32 Slot)
     Apply();
     Gate(Tale.Active() && Tale.Phase!=0?EMode::Script:EMode::Walk,Slot<0 || !bNoAuto);
     if (Slot<0)
-        Message(TEXT("往前走近園門，按 E 開門。按 M 展開輿圖。"),7.);
+        Message(TEXT("E 開門　M 輿圖　V 切換第一、第三人稱　F1 指南"),7.);
     else if (bNoAuto)
         Message(!Cabinet.Issue.IsEmpty()?Cabinet.Issue:FString(TEXT("已從備援記錄歸來，請另存一卷。")),6.);
     else Message(TEXT("重遊　")+Place(),4.);
@@ -492,7 +496,7 @@ void FRubyJourney::Resume(bool bPhoto)
     Cursor(false);
     SetLens(Pref.Fov);
     Desired=Lens;
-    Nav.CameraMode(!bPhoto && !PC.Doors->IsSeated(),Pref.bAssistCamera,bInside);
+    Nav.CameraMode(!bPhoto && !PC.Doors->IsSeated(),Pref.bAssistCamera,bInside,Pref.bFirstPerson);
     if (bPhoto)
     {
         if (Nav.Following()) Nav.Follow(false);
@@ -792,8 +796,11 @@ void FRubyJourney::Press(FKey K)
         return;
     }
     if (!bPlaying() || !bStarted) return;
-    const bool bCameraKey=Mode==EMode::Walk && (K==EKeys::C || K==EKeys::MiddleMouseButton || K==EKeys::Home || K==EKeys::X);
-    if (BlockInput>.12 && !bCameraKey) return;
+    const bool bCameraKey=Mode==EMode::Walk && (K==EKeys::C || K==EKeys::MiddleMouseButton || K==EKeys::Home || K==EKeys::X || K==EKeys::V);
+    // Protect the first pointer release when leaving a menu. A keyboard
+    // shortcut to another page is intentional, even on the same frame.
+    const bool bPageKey=Mode==EMode::Walk && (K==EKeys::J || K==EKeys::M || K==EKeys::T || K==EKeys::F1);
+    if (BlockInput>.12 && !bCameraKey && !bPageKey) return;
     if (K==EKeys::MouseScrollUp || K==EKeys::MouseScrollDown)
     {
         const double Step=K==EKeys::MouseScrollDown?1.:-1.;
@@ -814,7 +821,18 @@ void FRubyJourney::Press(FKey K)
         else Drama(ECmd::Read);
         return;
     }
-    if(Tale.Active() && (K==EKeys::V || K==EKeys::M)) {Drama(ECmd::Route);return;}
+    if(K==EKeys::V)
+    {
+        Pref.bFirstPerson=!Pref.bFirstPerson;
+        Nav.CameraMode(!bZoom && !PC.Doors->IsSeated(),Pref.bAssistCamera,bInside,Pref.bFirstPerson);
+        ChaseCm=-1.;ShoulderCm=0.;
+        View(0.f);
+        if(Company)Company->Walk(0.f);
+        Cabinet.SaveSettings();
+        Message(Pref.bFirstPerson?TEXT("第一人稱　V 切回第三人稱"):TEXT("第三人稱　V 切回第一人稱"),1.9);
+        return;
+    }
+    if(Tale.Active() && K==EKeys::M) {Drama(ECmd::Route);return;}
     if(Tale.Active() && K==EKeys::J && !bZoom)
     {
         if(ShowSource())ReturnMode=EMode::Walk;
@@ -841,7 +859,7 @@ void FRubyJourney::Press(FKey K)
     {
         if (!bZoom && !PC.Doors->IsSeated())
         {
-            Nav.CameraMode(true,Pref.bAssistCamera,bInside);
+            Nav.CameraMode(true,Pref.bAssistCamera,bInside,Pref.bFirstPerson);
             Nav.CentreView();
             Message(TEXT("視角回正"),1.1);
         }
@@ -849,7 +867,7 @@ void FRubyJourney::Press(FKey K)
     else if (K==EKeys::X)
     {
         Pref.bAssistCamera=!Pref.bAssistCamera;
-        Nav.CameraMode(!bZoom && !PC.Doors->IsSeated(),Pref.bAssistCamera,bInside);
+        Nav.CameraMode(!bZoom && !PC.Doors->IsSeated(),Pref.bAssistCamera,bInside,Pref.bFirstPerson);
         Cabinet.SaveSettings();
         Message(Pref.bAssistCamera?TEXT("自動視角　開　　C 回正"):TEXT("自動視角　關　　X 恢復跟隨"),2.2);
     }
@@ -887,8 +905,10 @@ void FRubyJourney::View(float Dt)
     const FVector Eye=PC.Doors->EyeCm(Pose);
     const FRotator Orientation(FMath::RadiansToDegrees(Pose.Pitch),-FMath::RadiansToDegrees(Pose.Yaw),0.);
     const bool Free=Mode==EMode::Walk && !bZoom && !PC.Doors->IsSeated();
-    if (!Free || !Chase(Dt,136.,false))
+    if (Free && !Pref.bFirstPerson)Chase(Dt);
+    else
     {
+        if(Pref.bFirstPerson){ChaseCm=0.;ShoulderCm=0.;}
         PC.Eye->SetActorLocationAndRotation(Eye,Orientation);
         PC.Air->SetView(Eye,bInside,!bPlaying());
     }
@@ -913,13 +933,13 @@ void FRubyJourney::Wander(float Dt)
     const double Mult=(.000515+.00356*Pref.Sensitivity)*Precision;
     const double Horizontal=(int(Held(EKeys::Right))-int(Held(EKeys::Left)))*Dt*1.76*Precision;
     const double Vertical=(int(Held(EKeys::Down))-int(Held(EKeys::Up)))*Dt*1.32*Precision;
-    Nav.CameraMode(!bPhoto && !bZoom && !PC.Doors->IsSeated(),Pref.bAssistCamera,bInside);
+    Nav.CameraMode(!bPhoto && !bZoom && !PC.Doors->IsSeated(),Pref.bAssistCamera,bInside,Pref.bFirstPerson);
     Nav.Look(DX*Mult+Horizontal,DY*Mult*(Pref.bReverse?1.:-1.)+Vertical);
     const double Forward=int(Held(EKeys::W))-int(Held(EKeys::S));
     const double Right=int(Held(EKeys::D))-int(Held(EKeys::A));
     if (PC.Doors->IsSeated() && (Forward!=0. || Right!=0.)) PC.Doors->Stand(Nav);
     Nav.Tick(Dt,Right,Forward,Held(EKeys::LeftShift) || Held(EKeys::RightShift),
-        (bPhoto || bZoom || PC.Doors->IsSeated() || !Tale.Active() || Tale.bOverShoulder)?0.:Precision*Pref.Sway);
+        (bPhoto || bZoom || PC.Doors->IsSeated() || Pref.bFirstPerson || !Tale.Active() || Tale.bOverShoulder)?0.:Precision*Pref.Sway);
     PC.Doors->Advance(Nav,Dt);
     Scan();
     if(Tale.Active())Approach();
@@ -1021,69 +1041,133 @@ void FRubyJourney::Tick(float Dt)
 }
 
 
-// The scenery uses the same walkable and door masks as the route planner.
-// Trace the whole arm (also its flanks), including the segments behind a closing door.
-// Retract immediately, damp only the return. No pawn or shadow is created in free roam.
-bool FRubyJourney::Chase(float Dt,double Anchor,bool WithActor)
+// The rendered garden has no per-prop collision components. Sweep through its
+// surveyed walk grid and the actual moving door panels, in the same world frame.
+void FRubyJourney::Chase(float Dt)
 {
     const auto& Pose=Nav.State();
-    const double Floor=Nav.Height(Pose.At)*100.;
+    const FPoint At=Pose.At;
+    const FVector Eye=PC.Doors->EyeCm(Pose);
     const double Yaw=-FMath::RadiansToDegrees(Pose.Yaw);
-    const double Normal=bInside?(WithActor?262.:198.):(WithActor?343.:311.);
     const double Tilt=FMath::RadiansToDegrees(Pose.Pitch);
-    const double Dip=bInside?6.4:9.2;
-    const FRotator Look(FMath::Clamp(Tilt-Dip,-62.,31.),Yaw,0.);
-    const FVector Aim(-Pose.At.Z*100.,Pose.At.X*100.,Floor+Anchor);
-    const FVector Back=-Look.Vector();
-    const FVector Rim=FRotator(0.,Yaw+90.,0.).Vector()*10.;
-    auto Clear=[&](const FVector& Q)
+    const FVector Forward=FRotator(0.,Yaw,0.).Vector();
+    const FVector Right=FRotator(0.,Yaw+90.,0.).Vector();
+    const double Normal=bInside?198.:311.;
+    const bool Guided=Nav.Following() && Nav.Tracking();
+    const auto PointAt=[&](const FVector& V)->FPoint{return {V.Y*.01,-V.X*.01,At.Level};};
+    const auto Line=[&](FPoint A,FPoint B,double Radius)
     {
-        const FPoint P{Q.Y*.01,-Q.X*.01,Pose.At.Level};
-        if (!Nav.Walkable(P))return false;
-        const double Rise=Q.Z-Nav.Height(P)*100.;
-        return Rise>44. && (!bInside || Rise<267.) && Nav.Visible(Pose.At,P)
-            && PC.Doors->Occluder(Pose.At,P)<0;
+        return Nav.Visible(A,B) && !PC.Doors->PanelBetween(A,B,Radius);
     };
-    double Arm=0.;
-    for(int I=1;I<=24;++I)
+
+    // Aim down the next *visible* run of path. A tight blind bend can hide the
+    // route from the shoulder even when a ray to the heel alone would be clear.
+    FPoint Ahead=At;
+    if(Guided)Ahead=Nav.Sight(Pose.Running?2.85:2.05);
+    else if(Pose.Moving && Nav.Tracking())Ahead=PointAt(Eye+Forward*(bInside?134.:195.));
+    for(int32 I=0;I<5 && !Line(At,Ahead,.035);++I)
     {
-        const double Dist=Normal*(I/24.);
-        const FVector Q=Aim+Back*Dist;
-        if (!Clear(Q) || !Clear(Q-Rim) || !Clear(Q+Rim))break;
-        Arm=Dist;
+        Ahead.X=FMath::Lerp(At.X,Ahead.X,.62);
+        Ahead.Z=FMath::Lerp(At.Z,Ahead.Z,.62);
     }
-    if (Pref.bAssistCamera && Pose.Moving && !WithActor)
+    const bool Sight=FMath::Square(At.X-Ahead.X)+FMath::Square(At.Z-Ahead.Z)>.075
+        && Line(At,Ahead,.035);
+    double Space=1.,CornerArm=Normal;
+    if(Nav.Tracking())
     {
-        // A side post can pass very close just before a doorway. Centre first
-        // and tighten the boom in advance without moving the traveller.
-        const FVector Probe=FRotator(0.,Yaw,0.).Vector()*52.;
-        const FVector Edge=Rim*5.2;
-        if (!Clear(Aim+Probe+Edge) || !Clear(Aim+Probe-Edge))
-            Arm=FMath::Min(Arm,bInside?170.:228.);
+        // Predict the entrance before the back of the camera reaches the jamb.
+        for(int32 I=1;I<=4;++I)
+        {
+            const FVector P=Eye+Forward*(I*42.);
+            const FVector Out=Right*(47.+I*6.);
+            if(!Line(At,PointAt(P-Out),.06) || !Line(At,PointAt(P+Out),.06))
+                Space=FMath::Min(Space,(I-1)*.18);
+        }
+        if(Guided && Nav.Cursor()+1<Nav.Waypoints().size())
+        {
+            const auto& B=Nav.Waypoints()[Nav.Cursor()];
+            const auto& C=Nav.Waypoints()[Nav.Cursor()+1];
+            FVector D(B.Z-C.Z,C.X-B.X,0.);
+            if(B.Level==At.Level && C.Level==At.Level && D.Normalize())
+            {
+                const double Bend=FMath::Clamp((1.-FVector::DotProduct(D,Forward))/.75,0.,1.);
+                const double ToBend=FMath::Sqrt(FMath::Square(At.X-B.X)+FMath::Square(At.Z-B.Z));
+                Space=FMath::Min(Space,1.-Bend*(1.-FMath::SmoothStep(.25,Pose.Running?4.4:2.9,ToBend)));
+                // Give the lens room to turn inside a room, before it would
+                // otherwise hit the jamb in a single frame.
+                if(bInside)
+                {
+                    const double Tight=Bend*(1.-FMath::SmoothStep(1.05,Pose.Running?3.7:2.72,ToBend));
+                    CornerArm=FMath::Lerp(Normal,36.,Tight);
+                }
+            }
+        }
     }
-    if(Arm<Normal)Arm=FMath::Max(0.,Arm-11.);
-    if(ChaseCm<0. || Dt<=0. || Arm<=ChaseCm)ChaseCm=Arm;
-    else ChaseCm=FMath::Lerp(ChaseCm,Arm,1.-std::exp(-6.8*Dt));
-    if(WithActor && ChaseCm<101.)return false;
-    const double Mix=FMath::SmoothStep(0.,105.,ChaseCm);
-    const FVector Centre=FMath::Lerp(PC.Doors->EyeCm(Pose),Aim,Mix);
-    const FVector Base=Centre+Back*ChaseCm;
-    const FRotator Facing(FMath::Lerp(Tilt,Look.Pitch,Mix),Yaw,0.);
-    // Keep a clear sightline to the path beyond a traveller. Sweep the lateral
-    // boom as well as the arm so it comes back to centre before narrow gates.
-    const FVector Across=FRotator(0.,Yaw+90.,0.).Vector();
-    const double Limit=FMath::Min(bInside?31.:56.,.332*ChaseCm*RubyPlayer::Factor(Lens))*FMath::SmoothStep(81.,210.,ChaseCm);
-    double Width=0.;
+    const double Pitch=FMath::Clamp(Tilt-(bInside?5.4:7.7),-60.,34.);
+    const FVector Back=-FRotator(Pitch,Yaw,0.).Vector();
+    const auto CameraAt=[&](double Distance)
+    {
+        const double Weight=FMath::SmoothStep(0.,140.,Distance);
+        // Ease into eye height as the boom folds. No floor jump on steps.
+        return Eye+Back*Distance-FVector(0.,0.,22.*Weight);
+    };
+    const auto Fits=[&](FVector V,double Radius)
+    {
+        const FPoint P=PointAt(V);
+        if(!Line(At,P,.075))return false;
+        const double Rise=V.Z-Nav.Height(P)*100.;
+        if(Rise<48. || (bInside && Rise>259.))return false;
+        if(Sight && !Line(P,Ahead,.035))return false;
+        const FVector Rim=Right*Radius;
+        for(double Sign:{-1.,1.})
+        {
+            const FPoint Side=PointAt(V+Sign*Rim);
+            if(!Line(At,Side,.045) || !Nav.Visible(P,Side))return false;
+        }
+        return true;
+    };
+    double Safe=0.;
+    for(int32 I=1;I<=24;++I)
+    {
+        const double D=Normal*I/24.;
+        if(!Fits(CameraAt(D),FMath::Min(16.,D*.24)))
+        {
+            double Hit=D;
+            for(int32 N=0;N<4;++N)
+            {
+                const double Mid=(Safe+Hit)*.5;
+                if(Fits(CameraAt(Mid),FMath::Min(16.,Mid*.24)))Safe=Mid;else Hit=Mid;
+            }
+            Safe=FMath::Max(0.,Safe-12.);
+            break;
+        }
+        Safe=D;
+    }
+    const double TargetArm=FMath::Min3(Safe,CornerArm,FMath::Lerp(bInside?113.:152.,Normal,Space));
+    const bool Snap=ChaseCm<0. || Dt<=0.;
+    if(Snap)ChaseCm=TargetArm;
+    else
+    {
+        const double K=TargetArm<ChaseCm?10.2:3.75;
+        ChaseCm=FMath::Min(Safe,FMath::Lerp(ChaseCm,TargetArm,1.-std::exp(-K*Dt)));
+    }
+    if(ChaseCm<.5 || !Fits(CameraAt(ChaseCm),FMath::Min(16.,ChaseCm*.24)))ChaseCm=0.;
+    const FVector Base=CameraAt(ChaseCm);
+    const double Limit=FMath::Min(bInside?29.:53.,.315*ChaseCm*RubyPlayer::Factor(Lens))
+        *FMath::SmoothStep(95.,215.,ChaseCm);
+    double Across=0.;
     for(int32 N=1;N<=6 && Limit>.1;++N)
     {
         const double Offset=Limit*N/6.;
-        if(!Clear(Base+Across*Offset) || !Clear(Base+Across*(Offset+9.)))break;
-        Width=Offset;
+        if(!Fits(Base+Right*Offset,16.) || !Line(PointAt(Base),PointAt(Base+Right*Offset),.06))break;
+        Across=Offset;
     }
-    if (Dt<=0. || Width<ShoulderCm)ShoulderCm=Width;
-    else ShoulderCm=FMath::Lerp(ShoulderCm,Width,1.-FMath::Exp(-4.4*Dt));
-    const FVector Eye=Base+Across*ShoulderCm;
-    PC.Eye->SetActorLocationAndRotation(Eye,Facing);
-    PC.Air->SetView(Eye,bInside,false);
-    return true;
+    const double Want=Across*Space;
+    if(Snap)ShoulderCm=Want;
+    else ShoulderCm=FMath::Min(Across,FMath::Lerp(ShoulderCm,Want,1.-std::exp(-(Want<ShoulderCm?11.:4.2)*Dt)));
+    if(ShoulderCm<.1 || !Fits(Base+Right*ShoulderCm,16.))ShoulderCm=0.;
+    const FVector Camera=Base+Right*ShoulderCm;
+    const FRotator Facing(FMath::Lerp(Tilt,Pitch,FMath::SmoothStep(0.,152.,ChaseCm)),Yaw,0.);
+    PC.Eye->SetActorLocationAndRotation(Camera,Facing);
+    PC.Air->SetView(Camera,bInside,false);
 }

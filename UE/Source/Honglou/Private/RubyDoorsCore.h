@@ -88,6 +88,32 @@ struct Opening {
         p.Pitch=std::atan2(dz,dy);p.Vertical=std::hypot(dy,dz);
         return p;
     }
+    // Use the very same hinge, panel width and animation as the visible leaves.
+    // Project a swept segment into each panel's own frame, including its rim.
+    bool Touches(Point a,Point b,double radius) const {
+        if (Kind==Type::Window || At.Level!=a.Level || At.Level!=b.Level)return false;
+        if (Fraction>=.992 && Kind!=Type::Gate && Kind!=Type::Temple)return false;
+        const double x=Side(a),z=Front(a),dx=Side(b)-x,dz=Front(b)-z;
+        const double bound=.66*W+radius+.15;
+        if(std::abs(x)>bound+std::abs(dx) || std::abs(z)>bound+std::abs(dz))return false;
+        for(int sign:{-1,1}) {
+            const Leaf leaf=Panel(sign);
+            if(!leaf.Visible)continue;
+            const double cs=std::cos(leaf.Yaw),sn=std::sin(leaf.Yaw);
+            const double u=x-leaf.X,v=z-leaf.Z;
+            double nearT=0.,farT=1.;
+            auto clip=[&](double p,double d,double edge) {
+                if(std::abs(d)<1.e-8)return std::abs(p)<=edge;
+                double lo=(-edge-p)/d,hi=(edge-p)/d;
+                if(lo>hi)std::swap(lo,hi);
+                nearT=std::max(nearT,lo);farT=std::min(farT,hi);
+                return nearT<=farT;
+            };
+            if(clip(u*cs-v*sn,dx*cs-dz*sn,.25*W*leaf.Across+radius)
+                && clip(u*sn+v*cs,dx*sn+dz*cs,.099+radius))return true;
+        }
+        return false;
+    }
 };
 struct Core {
     // Door indices are unchanged. The window at JSON index i uses DoorCount+i.
@@ -133,6 +159,58 @@ struct Core {
     }
 
 
+    bool PanelBetween(Point a,Point b,double margin) const {
+        bool blocked=false;
+        Near(a,1,[&](int i) {
+            if(!blocked && IsDoor(i) && Items[i].Touches(a,b,margin))blocked=true;
+        });
+        return blocked;
+    }
+    // A straight diagonal can pass the threshold and still run into the tip
+    // of a fully open gate. Approach on its centreline from either direction.
+    void Passages(std::vector<Point>& path,const HonglouWalk::Navigator& nav) const {
+        for(std::size_t j=1;j<path.size();++j) {
+            const Point a=path[j-1],b=path[j];
+            if(a.Level!=b.Level)continue;
+            const double length=std::sqrt(Dist2(a,b));
+            if(length<.5)continue;
+            const Point mid{(a.X+b.X)*.5,(a.Z+b.Z)*.5,a.Level};
+            double first=2.;
+            const Opening* door=nullptr;
+            Near(mid,1+int(length/32.),[&](int i) {
+                if(!IsDoor(i))return;
+                const auto& e=Items[i];
+                if((e.Kind!=Type::Gate && e.Kind!=Type::Temple) || e.At.Level!=a.Level)return;
+                const double s=e.Front(a),t=e.Front(b);
+                if(s*t>=0. || std::abs(s-t)<.32)return;
+                const double hit=s/(s-t);
+                if(hit>=first || std::abs(e.Side(a)*(1.-hit)+e.Side(b)*hit)>.5*e.W)return;
+                if(std::max(std::abs(e.Side(a)),std::abs(e.Side(b)))<.2*e.W)return;
+                door=&e;first=hit;
+            });
+            if(!door)continue;
+            const Opening& e=*door;
+            const double sign=e.Front(a)>0.?1.:-1.;
+            const double reach=e.W*.52+.35;
+            const auto axis=[&](double d)->Point{return {e.At.X+e.NX*d,e.At.Z+e.NZ*d,a.Level};};
+            Point entry=axis(sign*reach),exit=axis(-sign*reach);
+            const auto onApproach=[&](Point p,double dir) {
+                return p.Level==e.At.Level && e.Front(p)*dir>reach && Dist2(p,e.At)<400.;
+            };
+            const bool replaceA=j>1 && Dist2(a,e.At)<36. && onApproach(path[j-2],sign)
+                && nav.Visible(path[j-2],entry);
+            const bool replaceB=j+1<path.size() && Dist2(b,e.At)<36. && onApproach(path[j+1],-sign)
+                && nav.Visible(exit,path[j+1]);
+            if(!replaceA && std::abs(e.Front(a))<reach && std::abs(e.Side(a))<.26*e.W)entry=a;
+            if(!replaceB && std::abs(e.Front(b))<reach && std::abs(e.Side(b))<.26*e.W)exit=b;
+            if(!nav.Visible(entry,exit) || (!replaceA && !nav.Visible(a,entry))
+                || (!replaceB && !nav.Visible(exit,b)))continue;
+            if(replaceA)path[j-1]=entry;
+            else if(entry!=a){path.insert(path.begin()+j,entry);++j;}
+            if(replaceB)path[j]=exit;
+            else if(exit!=b)path.insert(path.begin()+j,exit);
+        }
+    }
     int ClosedBetween(Point a,Point b,bool guide=false) const {
         if(a.Level!=b.Level)return -1;
         int id=-1;

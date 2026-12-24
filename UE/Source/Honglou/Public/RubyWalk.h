@@ -75,7 +75,10 @@ public:
     void SetDistanceKm(double km);
     // Free walking and guided walking use the same orbit. In photo mode and
     // while looking closely, all automatic adjustments are suspended.
-    void CameraMode(bool walking,bool assist,bool indoors);
+    void CameraMode(bool walking,bool assist,bool indoors,bool firstPerson=false);
+    // Point on the visible portion of the next stretch. Never cuts through a corner.
+    Point Sight(double metres) const;
+    bool Tracking() const;
     void CentreView();
     void Look(double dx,double dy);
     void SetLook(double yaw,double pitch);
@@ -85,6 +88,8 @@ public:
     std::function<int(Point)> Blocking;
     std::function<int(Point,Point)> DoorAhead;
     std::function<bool(int)> OpenDoor;
+    std::function<void(std::vector<Point>&,const Navigator&)> ShapePassages;
+    std::function<bool(Point,Point,double)> PanelBetween;
     bool SetGoal(Goal goal,bool follow=false);
     bool SetTour(std::vector<Goal> goals,bool follow=true);
     bool SetRoute(std::vector<Point> line,Goal goal,bool follow=false);

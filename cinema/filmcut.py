@@ -85,7 +85,7 @@ def grade(b,inside=False,acting=False):
    ',eq=brightness=0.012:saturation=0.97')
  return (',eq=brightness=-.013:saturation=.80:contrast=.94:gamma=.95'if h==1 and not inside else
  ',eq=brightness=-.018:saturation=.84:contrast=.98:gamma=1.02'if h!=3 else
- ',eq=brightness=.022:saturation=.82:contrast=.96:gamma=1.14')
+ ',eq=saturation=.93:contrast=1.019:gamma=1.34:gamma_weight=.77:brightness=-.005')
 @lru_cache(2048)
 def checksum(path,mt):return sha(path)
 def fingerprint(path):return checksum(path,path.stat().st_mtime_ns)
@@ -95,6 +95,7 @@ def proof(b,i):
   shot=shotPath(b,i,unit.split('-')[-1],bg)
   m=data(unit)
   inputs.append([unit,m['pcm'],shot.name,fingerprint(shot),fingerprint(take(unit)) if performance(unit,m['actor'])else''])
+ if b['hour']==3:inputs.append(['moonlight',grade(b)])
  return hashlib.sha256(str(inputs).encode('utf8')).hexdigest()
 def compile_clip(b,i,args):
  dest=realfile(b,i);dest.parent.mkdir(exist_ok=True,parents=True)

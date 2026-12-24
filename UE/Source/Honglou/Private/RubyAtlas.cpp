@@ -1201,17 +1201,7 @@ namespace RubyMap
                 .OnTextChanged_Lambda([this](const FText& Text)
                 {
                     if (bSync || !Sidebar) { return; }
-                    Data->Filter.Reset();
-                    Data->Query=Text.ToString();
-                    Data->Search();
-                    if (!Data->Query.IsEmpty() || Data->Results.IsEmpty())
-                    {
-                        Data->Selection=INDEX_NONE;
-                        Data->bTarget=false;
-                        Data->Preview.clear();
-                        Data->Notice.Reset();
-                    }
-                    Rebuild();
+                    ApplyQuery(Text.ToString());
                 })
                 .OnTextCommitted_Lambda([this](const FText&,ETextCommit::Type Reason)
                 {
@@ -1246,6 +1236,22 @@ namespace RubyMap
                 ],FMargin(15))
             ];
             Rebuild();
+        }
+
+        int32 ApplyQuery(const FString& Text)
+        {
+            Data->Filter.Reset();
+            Data->Query=Text;
+            Data->Search();
+            if (!Data->Query.IsEmpty() || Data->Results.IsEmpty())
+            {
+                Data->Selection=INDEX_NONE;
+                Data->bTarget=false;
+                Data->Preview.clear();
+                Data->Notice.Reset();
+            }
+            Rebuild();
+            return Data->Results.IsEmpty()?INDEX_NONE:Data->Results[0].Id;
         }
 
         virtual bool SupportsKeyboardFocus() const override { return true; }
@@ -1600,6 +1606,12 @@ bool FRubyAtlas::HandleKey(const FKey& Key)
 {
     const TSharedPtr<RubyMap::SAtlasWindow> Panel=State ? State->Widget.Pin() : nullptr;
     return Panel.IsValid() && Panel->Press(Key);
+}
+
+int32 FRubyAtlas::FindText(const FString& Query)
+{
+    const TSharedPtr<RubyMap::SAtlasWindow> Panel=State ? State->Widget.Pin() : nullptr;
+    return Panel.IsValid()?Panel->ApplyQuery(Query):INDEX_NONE;
 }
 
 void FRubyAtlas::Close()

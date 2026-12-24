@@ -142,7 +142,7 @@ struct FRubyJourney : TSharedFromThis<FRubyJourney>
     void View(float Dt);
     // The anchor is a navigation point, independent of the visibility of any character.
     double ChaseCm=-1.,ShoulderCm=0.;
-    bool Chase(float Dt,double Anchor,bool WithActor);
+    void Chase(float Dt);
     void Scene(float Dt);
     void TestTick(float Dt);
     void TestArrival(int32 Id);

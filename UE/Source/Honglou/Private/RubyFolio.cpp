@@ -85,7 +85,7 @@ namespace RubyMenu
     enum class ESetting : int32
     {
         Hour,Climate,Clock,Quality,Cap,Fov,Sensitivity,Sway,Master,Music,Ambient,FX,Narration,Dialogue,
-        Interface,Speech,Caption,VolumeLanguage,Fullscreen,Reverse,Minimap,Guide,Hud,Subtitles,AutoCamera
+        Interface,Speech,Caption,VolumeLanguage,Fullscreen,Reverse,Minimap,Guide,Hud,Subtitles,AutoCamera,FirstPerson
     };
     struct FCommand
     {
@@ -158,6 +158,7 @@ namespace RubyMenu
             case ESetting::Fullscreen:P.bFullscreen=Value!=0;break;
             case ESetting::Reverse:P.bReverse=Value!=0;break;
             case ESetting::AutoCamera:P.bAssistCamera=Value!=0;break;
+            case ESetting::FirstPerson:P.bFirstPerson=Value!=0;break;
             case ESetting::Minimap:P.bMinimap=Value!=0;break;
             case ESetting::Guide:P.bGuide=Value!=0;break;
             case ESetting::Hud:P.bHud=Value!=0;break;
@@ -805,14 +806,17 @@ namespace RubyMenu
                 {ESetting::Reverse,TEXT("反轉上下"),A.bReverse},{ESetting::Minimap,TEXT("小地圖"),A.bMinimap},
                 {ESetting::Guide,TEXT("步行指引"),A.bGuide},{ESetting::Hud,TEXT("遊園介面"),A.bHud},
                 {ESetting::Subtitles,TEXT("地點提示"),A.bSubtitles},
-                {ESetting::AutoCamera,TEXT("自動視角"),A.bAssistCamera}};
+                {ESetting::AutoCamera,TEXT("自動視角"),A.bAssistCamera},
+                {ESetting::FirstPerson,TEXT("第一人稱 V"),A.bFirstPerson}};
             const double Pitch=(W+8.)/3.;
+            const double TogglePitch=(W+8.)/4.;
             for (int32 I=0; I<static_cast<int32>(UE_ARRAY_COUNT(Items)); ++I)
             {
                 const FToggle& V=Items[I];
                 const FString Label=FString(V.Caption)+(V.bOn?TEXT("　開"):TEXT("　關"));
-                Button({X+Pitch*(I%3),Y+576+(I/3)*45.,Pitch-8.,H},Label,FCommand::Set(V.Key,V.bOn?0:1),V.bOn?1:0);
+                Button({X+TogglePitch*(I%4),Y+576+(I/4)*45.,TogglePitch-8.,H},Label,FCommand::Set(V.Key,V.bOn?0:1),V.bOn?1:0);
             }
+            P.Text({X,Y+666,Pitch-8.,H},TEXT("C 回正　X 自動視角"),14,Muted);
             Button({X+Pitch,Y+666,Pitch-8.,H},A.bEnglish?TEXT("繁體中文   L"):TEXT("English   L"),{EOp::Language});
             Button({X+2.*Pitch,Y+666,Pitch-8.,H},A.bEnglish?TEXT("Languages"):TEXT("語言設定"),FCommand::Open(EPage::Language),2);
             P.Rule(X,Y+716,W,Brass);
@@ -850,11 +854,12 @@ namespace RubyMenu
         void Help()
         {
             Veil();
-            const FBoxArea R=Center(1228,820);
+            const FBoxArea R=Center(1228,874);
             Frame(R,TEXT("遊園指南"),TEXT("初次進園，順著水聲走到沁芳亭"));
             struct FHint { const TCHAR* Key;const TCHAR* Caption; };
             static const FHint Hints[]={
-                {TEXT("W A S D"),TEXT("移動，Shift 快走。按住 A 或 D 自動轉向，輕點側移。")},
+                {TEXT("W A S D"),TEXT("移動，Shift 快走。第三人稱開啟自動視角時，長按 A 或 D 轉向。")},
+                {TEXT("V"),TEXT("切換第一、第三人稱。第一人稱用滑鼠轉頭，A、D 左右平移。")},
                 {TEXT("滑鼠 ／ Q"),TEXT("滑鼠或方向鍵環視。Q 或右鍵細看，滾輪調遠近。")},
                 {TEXT("E"),TEXT("對準門窗即可開合。靠近長凳坐下，再按一次起身。")},
                 {TEXT("M"),TEXT("展開輿圖。拖曳移圖，滾輪縮放，Tab 換層，Esc 收圖。")},

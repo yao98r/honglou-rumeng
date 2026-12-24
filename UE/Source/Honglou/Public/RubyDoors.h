@@ -38,6 +38,7 @@ public:
     void Restore(const TMap<FString,bool>& Changes, HonglouWalk::Navigator& Nav);
     int32 Blocking(HonglouWalk::Point P) const;
     int32 Occluder(HonglouWalk::Point A, HonglouWalk::Point B) const;
+    bool PanelBetween(HonglouWalk::Point A,HonglouWalk::Point B,double Margin) const;
     int32 DoorTarget() const;
     int32 WindowTarget() const;
     int32 SeatTarget() const;

@@ -212,6 +212,15 @@ bool ARubyDoors::Initialize(const TSharedPtr<FJsonObject>& Garden,const TMap<FSt
         if(auto* D=Weak.Get())return D->AutoOpen(I,Nav.State().At);
         return false;
     };
+    Nav.ShapePassages=[Weak](auto& Path,const HonglouWalk::Navigator& Grid)
+    {
+        if(auto* D=Weak.Get();D && D->Runtime.IsValid())D->Runtime->Simulation.Passages(Path,Grid);
+    };
+    Nav.PanelBetween=[Weak](HonglouWalk::Point A,HonglouWalk::Point B,double Margin)
+    {
+        if(auto* D=Weak.Get())return D->PanelBetween(A,B,Margin);
+        return false;
+    };
     Refresh(Nav);
     UE_LOG(LogRubyDoors,Display,TEXT("Loaded %d doors, %d windows, %d seats"),
         Sim.DoorCount,Windows->Num(),Seats->Num());
@@ -414,6 +423,10 @@ int32 ARubyDoors::Blocking(HonglouWalk::Point P) const
 int32 ARubyDoors::Occluder(HonglouWalk::Point A,HonglouWalk::Point B) const
 {
     return Runtime.IsValid()?Runtime->Simulation.ClosedBetween(A,B):-1;
+}
+bool ARubyDoors::PanelBetween(HonglouWalk::Point A,HonglouWalk::Point B,double Margin) const
+{
+    return Runtime.IsValid() && Runtime->Simulation.PanelBetween(A,B,Margin);
 }
 int32 ARubyDoors::DoorTarget() const
 {

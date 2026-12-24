@@ -3,6 +3,14 @@
 **陳耀川（CHEN YAO CHUAN）　｜　星海奧拓 StarSea　｜　天河菁英超級聯盟**  
 [遊戲企劃](ROADMAP.md)　·　[開發手記](NOTES.md)　·　[現行引用規則](LICENSE.md)　·　[English](#english)
 
+## 2026 年 12 月 24 日　遊園 v7，走過門檻時看得見前路
+
+進園按 **V**，就能用自己的眼睛看那塊「大觀園」的匾。再按一次，朦朧背影會回來。過門時，第三人稱鏡頭會避開門扇和門框。想看清房裡的陳設，按 **C** 回正。按 **X** 可以關閉或恢復自動跟隨。
+
+- Windows 離線遊園版通過 68 步測試，含進房、切視角、拍照後返回、存讀、設定、地圖及中英對讀。按 **L** 換語言，**J** 開書，**B** 看中英對照。英文仍是校讀中的試譯。
+- 九條導覽共 64 站。兩種視角各測步行和快跑，36 趟都抵達。另以尋路資料檢查 3,348 個地點。部分房間仍需實際走訪，遇到卡牆請告訴我地點、面向和當時的視角。
+- 劇情另行製作。第一回的實播已測過四種字幕與配音搭配、暫停、續播和回園後的視角。這次遊園包沒有劇情影片或配音。
+
 ## 2026 年 12 月 24 日　原創程式碼改採 MIT
 
 現在可以使用、修改、散布或商用已公開的原創程式碼，不用申請。請保留 [MIT 全文](LICENSE.md)，版權行包含陳耀川、作品名及來源網址。[非程式內容](RIGHTS.md)的規則另列。下方舊紀錄保留當時的決定。
@@ -58,6 +66,14 @@
 3. 同一段話在原著、劇本、字幕和配音裡怎麼對齊。遇到不能直譯的稱呼，會記錄取捨。
 
 <a id="english"></a>
+## 24 December 2026 · Free Roam v7
+
+Press **V** for an eye-level view. Press it again to bring back the faint silhouette. The third-person camera looks through doorways and adjusts to moving doors. **C** recenters the view and **X** toggles automatic following. **L** switches languages. In the reader (**J**), press **B** for parallel text. The English translation is still under review.
+
+The offline Windows build passed a 68-step check. All 36 combinations of nine routes, two views and two walking speeds reached their destinations. A separate pathfinding check covered 3,348 locations. If a wall blocks your view, please include the place, direction and camera mode in your report.
+
+Story mode remains a separate build. An in-game test in chapter one covered four voice and subtitle combinations, pause and resume, and both camera modes on return. The Free Roam download has no story films or dialogue.
+
 ## 24 December 2026 · Open-source code
 
 Use, modify, redistribute and sell the original code under [MIT](LICENSE.md). Retain the copyright and permission notice. See [other works](RIGHTS.md#english) for the separate quotation terms. Earlier entries describe earlier decisions.

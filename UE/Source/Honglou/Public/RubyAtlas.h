@@ -27,6 +27,8 @@ public:
     void Close();
     bool IsOpen() const;
     bool HandleKey(const FKey& Key);
+    /** Apply the same search as editing the query box. Returns the leading site ID. */
+    int32 FindText(const FString& Query);
     void Shutdown();
 
     TFunction<HonglouWalk::Pose()> GetPose;

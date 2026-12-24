@@ -61,7 +61,9 @@ struct FRubyDolly
         Slope=Number%2==0?1.:-1.;
         const FString Tool=FPlatformMisc::GetEnvironmentVariable(TEXT("HONGLOU_ENCODER"));
         if(Tool.IsEmpty() || !FPaths::FileExists(Tool))return false;
-        const FString Params=FString::Printf(TEXT("-hide_banner -nostats -loglevel error -y -thread_queue_size 16 -f rawvideo -pix_fmt bgra -video_size %dx%d -framerate 24 -i pipe:0 -an -c:v h264_nvenc -preset p4 -rc vbr -b:v 0 -cq 17 -g 48 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart \"%s\""),Size.X,Size.Y,*Active);
+        // Limit the two queues of uncompressed BGRA frames. A slow encode
+        // applies backpressure to capture, never a dropped or repeated frame.
+        const FString Params=FString::Printf(TEXT("-hide_banner -nostats -loglevel error -y -thread_queue_size 3 -threads 1 -f rawvideo -pix_fmt bgra -video_size %dx%d -framerate 24 -i pipe:0 -an -c:v h264_nvenc -preset p4 -rc vbr -b:v 0 -cq 17 -g 48 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart \"%s\""),Size.X,Size.Y,*Active);
         if(!FPlatformProcess::CreatePipe(Input,Sender,true) || !FPlatformProcess::CreatePipe(Reader,Output))return false;
         Child=FPlatformProcess::CreateProc(*Tool,*Params,false,true,true,nullptr,0,nullptr,Output,Input,Output);
         FPlatformProcess::ClosePipe(Input,Output);Input=Output=nullptr;
@@ -104,7 +106,7 @@ struct FRubyDolly
     }
     void Capture(FRubyJourney& J,const FVector& Origin,const FVector& Aim,double Fov)
     {
-        if(Issued>=Total || Issued-Written>8)return;
+        if(Issued>=Total || Issued-Written>=4)return;
         Place(J,Origin,Aim,Fov,Issued);
         Screen->CaptureThisFrame(nullptr);++Issued;
     }

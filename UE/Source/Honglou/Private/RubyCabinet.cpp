@@ -32,6 +32,7 @@ namespace RubyProfile
         V["master"]=P.Master;V["music"]=P.Music;V["ambient"]=P.Ambient;V["fx"]=P.FX;
         V["narration"]=P.Narration;V["dialogue"]=P.Dialogue;
         V["quality"]=P.Quality;V["fov"]=P.Fov;V["sensitivity"]=P.Sensitivity;V["reverse"]=P.bReverse;V["auto_camera"]=P.bAssistCamera;
+        V["first_person"]=P.bFirstPerson;
         V["sway"]=P.Sway;V["guide"]=P.bGuide;V["hud"]=P.bHud;V["minimap"]=P.bMinimap;
         V["subtitles"]=P.bSubtitles;V["hour"]=P.Hour;V["climate"]=P.Climate;V["fullscreen"]=P.bFullscreen;
         V["scale"]=P.Scale;V["photo"]=P.bPhoto;V["manual"]=P.bManual;V["cap"]=P.Cap;
@@ -60,6 +61,7 @@ namespace RubyProfile
         P.Cap=V.Int("cap",0,3,P.Cap);
         P.bReverse=V.Bool("reverse",P.bReverse);
         P.bAssistCamera=V.Bool("auto_camera",P.bAssistCamera);
+        P.bFirstPerson=V.Bool("first_person",P.bFirstPerson);
         P.bGuide=V.Bool("guide",P.bGuide);
         P.bEnglish=V.Bool("english",false);
         P.bEnglishSubs=V.Bool("english_subtitles",P.bEnglish);
