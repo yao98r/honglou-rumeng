@@ -10,6 +10,11 @@
 一人開發　／　Unreal Engine 5.9　／　正心中學數理實驗班高二  
 **6.3 astra 助力**
 
+**[下載純遊園版 v6 · Windows 64 位元 · 繁體中文](https://github.com/yao98r/honglou-rumeng/releases/tag/free-roam-v6)**  
+可離線遊玩，沒有劇情對白。兩卷合計 2.73 GB，建議預留 7 GB。  
+在 Assets 下載 .001 和 .002 放在同一資料夾，用 [7-Zip](https://www.7-zip.org/) 解壓 .001。閱讀 EULA.txt 後，開啟 Honglou.exe。  
+第一次入園，按 Esc → 遊園路線 → 曲徑通幽 → 開始循路。按 F 可停下來自由走。
+
 **歡迎各大專院校及國立故宮博物院洽詢**　[stu310111@shsh.tw](mailto:stu310111@shsh.tw)  
 **信箱勘誤**　我把大觀園的路標做進了遊戲，結果先把自己的信送錯了門。🥲  
 ~~`stu310111@gmail.com`~~　→　~~`310111@shsh.tw`~~　→　**[stu310111@shsh.tw](mailto:stu310111@shsh.tw)**  
@@ -147,7 +152,7 @@
 
 **[查看完整企劃、尚未完成的項目和驗收方式 →](ROADMAP.md)**　·　[目前實測到哪裡](UPDATES.md)
 
-每一列都是我接下來要做或繼續打磨的事。遊戲何時能公開下載，會在實際測過安裝包、確認素材能隨遊戲散布後另行公告。公開原始碼的範圍與引用規則仍依[權利聲明](RIGHTS.md)辦理。
+每一列都是我接下來要做或繼續打磨的事。[繁中純遊園版 v6](https://github.com/yao98r/honglou-rumeng/releases/tag/free-roam-v6) 已開放下載。劇情版和雙語版將在測試後另行公告。公開原始碼的範圍與引用規則仍依[權利聲明](RIGHTS.md)辦理。
 
 **下次預告　｜　瀟湘館的一場雨**  
 在遊園裡認路，再看第四十五回寶玉折回來的那一刻。下一篇手記會拿同一句旁白，比較停頓、雨聲和字幕怎樣配合。另會公布雙語切換的實測畫面。進度按實際驗收更新，日期尚未定。
@@ -208,9 +213,11 @@ There’s a Chinese saying about offering a brick in the hope of getting jade in
 
 I’m still putting my learning portfolio together. I want to show what went wrong, why I changed it and what happened on the next walk through the garden. I’m releasing the original code here under MIT as I go.
 
-The local Windows build of Free Roam now has an optional follow camera. Tap A or D to sidestep, or hold either key to turn. Look around with the mouse while following a route. Press C, Home or the middle mouse button to recenter. X toggles automatic tracking and T opens settings.
+**[Download Free Roam v6 for Windows 64-bit](https://github.com/yao98r/honglou-rumeng/releases/tag/free-roam-v6)** · Traditional Chinese only, offline, no story dialogue. Download both .001 and .002 under Assets into one folder. Extract .001 with 7-Zip, read EULA.txt and run Honglou.exe. Keep the other files in place.
 
-The offline reader now pairs 3,304 passages across all 120 chapters with a new AI-assisted English draft. It includes 157 notes and links 1,215 scenes to the Chinese text. The translation still needs a close editorial reading. I’m working on the films, the English voice tracks and the map. You can follow the [test notes](UPDATES.md#english) here. The reader and the game builds are still local.
+Free Roam includes an optional follow camera. Tap A or D to sidestep, or hold either key to turn. Look around with the mouse while following a route. Press C, Home or the middle mouse button to recenter. X toggles automatic tracking and T opens settings.
+
+The offline reader now pairs 3,304 passages across all 120 chapters with a new AI-assisted English draft. It includes 157 notes and links 1,215 scenes to the Chinese text. The translation still needs a close editorial reading. I’m working on the films, the English voice tracks and the map. You can follow the [test notes](UPDATES.md#english) here. The bilingual reader and story build remain local.
 
 This repository contains **selected open-source code**. The engine, editor tools, game assets, recordings, weights and Windows build are separate. The repository alone cannot build the full game. See the [source guide](SOURCES.md).
 
