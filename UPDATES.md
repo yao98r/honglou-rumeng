@@ -3,6 +3,10 @@
 **陳耀川（CHEN YAO CHUAN）　｜　星海奧拓 StarSea　｜　天河菁英超級聯盟**  
 [遊戲企劃](ROADMAP.md)　·　[開發手記](NOTES.md)　·　[現行引用規則](LICENSE.md)　·　[English](#english)
 
+## 2026 年 12 月 24 日　原創程式碼改採 MIT
+
+現在可以使用、修改、散布或商用已公開的原創程式碼，不用申請。請保留 [MIT 全文](LICENSE.md)，版權行包含陳耀川、作品名及來源網址。[非程式內容](RIGHTS.md)的規則另列。下方舊紀錄保留當時的決定。
+
 ## 2026 年 12 月 20 日　從一段英文找回原文
 
 我在第四十一回碰到妙玉說「𤣥墓蟠香寺」，到第一百一十二回，她說的卻是「元墓」。最後決定讓英譯保留 Xuanmu 和 Yuanmu 兩種寫法，在譯註裡把兩回接起來。讀者可以自己回頭看這兩句。
@@ -45,7 +49,7 @@
 
 經過一番天人交戰，我把原本要等我書面回覆的引用流程拿掉了。舊版可以在[歷史版本](https://github.com/yao98r/honglou-rumeng/blob/82d21a23ddb1a3c0944a1e04e645961aec54b878/LICENSE.md)查到。
 
-**現版允許署名引用，免申請。** 原樣引用合理片段請列出 陳耀川（CHEN YAO CHUAN）、作品名稱及來源網址。禁止改作、另行散布或冒稱原創。請查看[現行規則與例外](LICENSE.md)。學測結束後再審理超出一般引用範圍的額外授權洽詢。
+當時開放署名節錄，尚未開放改作與散布。[歷史版本](https://github.com/yao98r/honglou-rumeng/blob/48cab65b6371828c70e63800b4c6c7782982d42c/LICENSE.md)保留了這段決定。現行程式碼採 [MIT](LICENSE.md)。
 
 ### 下一次更新會交代什麼
 
@@ -54,6 +58,10 @@
 3. 同一段話在原著、劇本、字幕和配音裡怎麼對齊。遇到不能直譯的稱呼，會記錄取捨。
 
 <a id="english"></a>
+## 24 December 2026 · Open-source code
+
+Use, modify, redistribute and sell the original code under [MIT](LICENSE.md). Retain the copyright and permission notice. See [other works](RIGHTS.md#english) for the separate quotation terms. Earlier entries describe earlier decisions.
+
 ## 20 December 2026 · Reading a scene in context
 
 The local parallel reader now covers all 120 chapters. I checked the same 3,304 pairs against the plain text and the game's Chinese character offsets. The reader links 1,215 scenes back to their original passages and has 157 notes. Try B to change the reading layout and L to switch the interface. I tested five window widths offline. The AI-assisted translation still needs line editing.
@@ -80,6 +88,6 @@ The Traditional Chinese garden build passed a 23-step local Windows check, inclu
 
 There are 1,334 initial location shots and 5,214 speech entries. The second storytelling pass produced 2,825 recordings for review. An accelerated voice test introduced noise and has been held back. The English story scripts span all 120 chapters and have passed initial structural checks. Dubbing and the separate translation of the full novel are still in progress. The finished game is not publicly released.
 
-The original notice asked readers to apply before quoting. **The current terms allow credited excerpts without an application.** Name 陳耀川（CHEN YAO CHUAN）, the work and its source URL. Adaptation, separate redistribution and false attribution remain prohibited, subject to [the stated exceptions](LICENSE.md#english). Additional permission requests will be reviewed after the entrance exam.
+The original notice asked readers to apply before quoting. The second version allowed credited excerpts. The original code is now under [MIT](LICENSE.md).
 
 Next I will report on the lantern scene, language settings after restart and the differences between book passages, adapted dialogue and spoken subtitles.
