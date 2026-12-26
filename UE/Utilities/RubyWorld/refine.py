@@ -30,7 +30,9 @@ def main(args):
  store.mkdir(exist_ok=True)
  meta=json.loads(info.read_bytes())
  assert digest(bank)==meta['files'][bank.name], 'Geometry checksum differs from inventory.'
+ import pearl
  jobs=[boats]
+ if args.pearl:jobs.append(pearl)
  if args.inlay:args.qin=True
  if args.qin:
   sys.path.insert(0,str(here.parent/'RubyQin'))
@@ -54,7 +56,8 @@ def main(args):
    payload=f.read(p)
    assert (uid,flags,mask,crc)==(m['asset'],m['flags'],m['mask'],m['crc']) and uid==i
    target=store/f'{i:05}.z'
-   if not args.qin and m['key'] not in ('boat_0','boat_1'):
+   keep_other=not args.qin and (args.pearl or m['key'] not in ('boat_0','boat_1'))
+   if (i in pearl.BASE and not args.pearl) or (i not in pearl.BASE and keep_other):
     if i in oldkeys:rev.extend(r for r in meta['refinements']if r['asset']==i)
     dest.write(head+payload);continue
    original=target.read_bytes() if target.exists() else payload
@@ -94,6 +97,7 @@ def main(args):
   print('Replaced verified geometry bank and manifest.')
 if __name__=='__main__':
  ap=argparse.ArgumentParser()
+ ap.add_argument('--pearl',action='store_true',help='Replace both chapter-one plants only, unless combined with --qin/--inlay')
  ap.add_argument('--inlay',action='store_true')
  ap.add_argument('--qin',action='store_true')
  ap.add_argument('--commit',action='store_true')
