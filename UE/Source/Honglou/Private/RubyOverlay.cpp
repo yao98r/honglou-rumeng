@@ -1,4 +1,5 @@
 #include "RubyJourney.h"
+#include "RubyWeatherText.h"
 #include "RubyLanguage.h"
 #include "RubyCompany.h"
 #include "HonglouGameMode.h"
@@ -32,8 +33,6 @@ static const FLinearColor Tea=Colour(0xe2c08a);
 static const FLinearColor Seal=Colour(0xa9432e);
 static const FLinearColor Jade=Colour(0x255652);
 static const FLinearColor Ink=Colour(0x102a29);
-static const TCHAR* const Weather[]={TEXT("春和"),TEXT("荷夏"),TEXT("秋色"),TEXT("冬雪"),TEXT("聽雨")};
-static const TCHAR* const TimeNames[]={TEXT("清晨"),TEXT("晴晝"),TEXT("斜陽"),TEXT("月夜")};
 static const TCHAR* const Steps[]={TEXT("展卷"),TEXT("開卷讀書"),TEXT("理清步道"),TEXT("安置屋宇"),
     TEXT("點燈啟戶"),TEXT("裝裱輿圖"),TEXT("入園")};
 static FVector2f V(double X,double Y) {return FVector2f(float(X),float(Y));}
@@ -332,11 +331,12 @@ struct FCanvas
         if (bMini) RoundMap(Chart,V(120.,123.),78.);
         const double X=bMini?222.:39.;
         const FString Name=J.Place();
-        const double Width=std::clamp(double(Name.Len())*32.+28.,190.,316.);
+        const double Width=std::clamp(double(Name.Len())*32.+28.,RubyLex::English()?302.:216.,316.);
         Panel(X,46.,Width,79.);
         Type(Name,X+14.,50.,Width-28.,39.,24,Ivory,true,-1);
-        FString Notes=FString(TimeNames[J.Pref.Hour])+TEXT("　")+Weather[J.Pref.Climate];
-        if (J.bInside) Notes+=J.Nav.State().At.Level?TEXT("　樓上"):TEXT("　地面");
+        FString Notes=RubyWeather::Stamp(J.Pref.Hour,J.Pref.Climate,J.Pref.WeatherMode,J.Pref.WeatherTime,RubyLex::English());
+        if (J.bInside) Notes+=RubyLex::English()?(J.Nav.State().At.Level?TEXT(" · 2F"):TEXT(" · 1F")):
+            (J.Nav.State().At.Level?TEXT("　樓上"):TEXT("　地面"));
         Type(Notes,X+15.,88.,Width-30.,30.,15,Tea,false,-1);
         const double Edge=W-335.;
         Panel(Edge,46.,299.,46.);
@@ -450,11 +450,8 @@ struct FCanvas
         if(J.bChapterPlay)Help+=TEXT("　C 停止連播");
         else if(J.HasNextFilm())Help+=TEXT("　C 連播本回");
         Help+=J.Pref.bEnglish?
-            (J.Pref.bEnglishSubs?TEXT("   U EN"):TEXT("   U ZH")):
-            (J.Pref.bEnglishSubs?TEXT("　U 英字"):TEXT("　U 中字"));
-        Help+=J.Pref.bEnglish?
-            (J.Pref.bEnglishSpeech?TEXT("   I EN"):TEXT("   I ZH")):
-            (J.Pref.bEnglishSpeech?TEXT("　I 英配"):TEXT("　I 中配"));
+            (J.Pref.bEnglishSubs?TEXT("   U  EN subs"):TEXT("   U  ZH subs")):
+            (J.Pref.bEnglishSubs?TEXT("　U 英文字幕"):TEXT("　U 中文字幕"));
         Type(Help,W*.473,8.,W*.527-30.,Bar-16.,16,J.bChapterPlay?Tea:Ivory,false,1);
         const auto Word=J.Lyric();
         if (!Word.IsEmpty())
@@ -538,4 +535,3 @@ TSharedRef<SWidget> FRubyJourney::MakeOverlay()
 {
     return SNew(RubyPaper::SInkOverlay).Owner(TWeakPtr<FRubyJourney>(AsShared()));
 }
-

@@ -4,6 +4,7 @@
 #include "RubyAtmosphereBlades.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "MeshUVChannelInfo.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "MeshDescription.h"
 #include "StaticMeshAttributes.h"
@@ -58,13 +59,30 @@ namespace RubyField
             UV.Set(Id,0,FVector2f(float(Vertex.U),float(Vertex.V)));
             UV.Set(Id,1,FVector2f(float(Vertex.Tone),float(Vertex.Kind)));
         }
+        // Fast-built meshes skip the editor's texture streaming build. Channel 0
+        // carries blade UVs. Channel 1 is per-vertex tone and species, not UVs.
+        double WorldArea=0.,MappedArea=0.;
         for (const auto& Face:Tuft.Tris)
         {
+            const FVertex& A=Tuft.Verts[Face.A];
+            const FVertex& B=Tuft.Verts[Face.B];
+            const FVertex& C=Tuft.Verts[Face.C];
+            const FPoint Area=(B.P-A.P).Cross(C.P-A.P);
+            const double UVArea=std::abs((B.U-A.U)*(C.V-A.V)-(C.U-A.U)*(B.V-A.V));
+            if (UVArea>1.e-12)
+            {
+                WorldArea+=std::sqrt(Area.Dot(Area));
+                MappedArea+=UVArea;
+            }
             const FVertexInstanceID Indices[]={Ids[Face.A],Ids[Face.B],Ids[Face.C]};
             Geometry.CreateTriangle(Group,MakeArrayView(Indices),nullptr);
         }
         UStaticMesh* Mesh=NewObject<UStaticMesh>(Actor,NAME_None,RF_Transient);
-        Mesh->GetStaticMaterials().Add(FStaticMaterial(Material,Slot));
+        FStaticMaterial Grass(Material,Slot);
+        Grass.UVChannelData=FMeshUVChannelInfo(0.f);
+        if (MappedArea>0.)
+            Grass.UVChannelData.LocalUVDensities[0]=float(100.*std::sqrt(WorldArea/MappedArea));
+        Mesh->GetStaticMaterials().Add(MoveTemp(Grass));
         UStaticMesh::FBuildMeshDescriptionsParams Settings;
         Settings.bFastBuild=true;
         Settings.bBuildSimpleCollision=false;
@@ -167,7 +185,7 @@ void ARubySeason::TickMeadow()
     const auto& S=*State;
     if (!S.Meadow) return;
     auto& M=*S.Meadow;
-    if (S.Season==3)
+    if (S.Season==3 || S.SkyNow.Frost>.72f)
     {
         if (M.LastSeason!=3)
             for (auto* C:M.Tufts) if (C) C->SetVisibility(false);
@@ -182,6 +200,7 @@ void ARubySeason::TickMeadow()
         if (!Mat) continue;
         Mat->SetVectorParameterValue(TEXT("GrassEye"),RubyAir::Vec(S.Eye));
         Mat->SetScalarParameterValue(TEXT("GrassWeather"),float(S.Season));
+        Mat->SetScalarParameterValue(TEXT("GrassWet"),S.SkyNow.Wet);
         Mat->SetScalarParameterValue(TEXT("GrassTime"),float(S.Time));
     }
 }

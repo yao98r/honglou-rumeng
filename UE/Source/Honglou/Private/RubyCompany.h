@@ -49,7 +49,6 @@ struct FRubyCompany
     bool PrepareSpeech();
     void PlaySpeech(double Seconds);
     void RemoveSpeech();
-    void ChangeVoice();
     void StopLine();
     double SpeechGain(bool Reader) const;
     TMap<FString,FPictureTiming> Programme;
@@ -83,4 +82,3 @@ struct FRubyCompany
     const FSlateBrush* Screen() const;
     void Select(int32 Person);
 };
-

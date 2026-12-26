@@ -180,7 +180,7 @@ bool FRubyCompany::Open(const FString& Relative,bool Repeat)
         bError=true;return false;
     }
     // The original-language audition has a reference soundtrack. Play the
-    // requested narration and dialogue from the separate 24 kHz stems.
+    // story narration and dialogue from the original separate 24 kHz stems.
     bMediaSound=!PrepareSpeech();
     if(bMediaSound)
     {
@@ -398,24 +398,9 @@ bool FRubyCompany::PrepareSpeech()
 {
     if(!IsValid(ReaderChannel) || !IsValid(CastChannel))return false;
     const FString Base=FPaths::ProjectContentDir();
-    const FString Folder=Base/(J.Pref.bEnglishSpeech?TEXT("VoiceEN"):TEXT("VoiceBook"));
-    if (bLoop)
-    {
-        if (!J.Pref.bEnglishSpeech) return false;
-        const FString Key=FPaths::GetBaseFilename(Current);
-        if (Key.Len()!=3 || Key[0]!=TCHAR('P')) return false;
-        const int32 Id=FCString::Atoi(*Key.Mid(1));
-        if (Id<1 || Id>17) return false;
-        FAudioTake Intro;
-        const FString File=Folder/TEXT("Cast")/(Key+TEXT(".wav"));
-        if (!FFileHelper::LoadFileToArray(Intro.Wave,*File) || Intro.Wave.Num()<2460) return false;
-        const int32 Count=(Intro.Wave.Num()-44)/2;
-        if(!RubyMediaVoice::Master(Intro.Wave,Count))return false;
-        Intro.Cue={Key,Id,6000,Count};
-        Speech.Add(MoveTemp(Intro));
-        if(J.bTesting)UE_LOG(LogTemp,Display,TEXT("HL_DUB_INTRO_EN %s"),*Key);
-        return true;
-    }
+    // The portrait loop already contains the locked Mandarin introduction.
+    if (bLoop) return false;
+    const FString Folder=Base/TEXT("VoiceBook");
     const FPictureTiming* Timing=Programme.Find(Current);
     if(!Timing || Timing->Speech.IsEmpty())return false;
     TArray<FAudioTake> Loaded;
@@ -434,7 +419,7 @@ bool FRubyCompany::PrepareSpeech()
         }
     }
     Speech=MoveTemp(Loaded);
-    if(J.bTesting)UE_LOG(LogTemp,Display,TEXT("HL_DUB_LOADED %s independent=%d language=%s"),*Current,Speech.Num(),J.Pref.bEnglishSpeech?TEXT("en"):TEXT("zh"));
+    if(J.bTesting)UE_LOG(LogTemp,Display,TEXT("HL_DUB_LOADED %s independent=%d language=zh"),*Current,Speech.Num());
     return true;
 }
 void FRubyCompany::StopLine()
@@ -455,19 +440,6 @@ void FRubyCompany::RemoveSpeech()
     StopLine();
     Speech.Reset();
     ResyncCount=0;
-}
-void FRubyCompany::ChangeVoice()
-{
-    if(Current.IsEmpty() || !Player.IsValid() || !IsValid(Voice))return;
-    if(bMediaSound) Voice->Stop();
-    RemoveSpeech();
-    bMediaSound=!PrepareSpeech();
-    if(bMediaSound)
-    {
-        Voice->SetVolumeMultiplier(float(bLoop?.82*SpeechGain(false):J.Pref.Master));
-        Voice->Start();
-    }
-    else if(bReady && !bPaused)PlaySpeech(Player->GetTime().GetTotalSeconds());
 }
 void FRubyCompany::PlaySpeech(double Seconds)
 {

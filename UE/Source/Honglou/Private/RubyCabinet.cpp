@@ -1,4 +1,5 @@
 #include "RubyCabinet.h"
+#include "RubyWeather.h"
 
 #include "RubyCabinetCodec.h"
 #include "HAL/PlatformMisc.h"
@@ -37,8 +38,10 @@ namespace RubyProfile
         V["subtitles"]=P.bSubtitles;V["hour"]=P.Hour;V["climate"]=P.Climate;V["fullscreen"]=P.bFullscreen;
         V["scale"]=P.Scale;V["photo"]=P.bPhoto;V["manual"]=P.bManual;V["cap"]=P.Cap;
         V["ambient_clock"]=P.bAmbientClock;
+        V["weather_mode"]=P.WeatherMode;
+        V["weather_time"]=RubyWeather::Wrap(P.WeatherTime);
         V["english"]=P.bEnglish;V["english_subtitles"]=P.bEnglishSubs;
-        V["english_audio"]=P.bEnglishSpeech;V["book_language"]=P.BookLanguage;
+        V["book_language"]=P.BookLanguage;
         return V;
     }
 
@@ -58,6 +61,8 @@ namespace RubyProfile
         P.Quality=V.Int("quality",0,3,P.Quality);
         P.Hour=V.Int("hour",0,3,P.Hour);
         P.Climate=V.Int("climate",0,4,P.Climate);
+        P.WeatherMode=V.Int("weather_mode",0,RubyWeather::Variable,RubyWeather::Follow);
+        P.WeatherTime=RubyWeather::Wrap(V.Num("weather_time",0.));
         P.Cap=V.Int("cap",0,3,P.Cap);
         P.bReverse=V.Bool("reverse",P.bReverse);
         P.bAssistCamera=V.Bool("auto_camera",P.bAssistCamera);
@@ -65,7 +70,7 @@ namespace RubyProfile
         P.bGuide=V.Bool("guide",P.bGuide);
         P.bEnglish=V.Bool("english",false);
         P.bEnglishSubs=V.Bool("english_subtitles",P.bEnglish);
-        P.bEnglishSpeech=V.Bool("english_audio",P.bEnglish);
+        // Legacy english_audio is deliberately ignored. Audio stays in Mandarin.
         P.BookLanguage=V.Int("book_language",0,2,P.bEnglish?1:0);
         P.bHud=V.Bool("hud",P.bHud);
         P.bMinimap=V.Bool("minimap",P.bMinimap);
@@ -114,6 +119,8 @@ namespace RubyProfile
         V["hour"]=std::clamp(E.Hour,0,3);
         V["climate"]=std::clamp(E.Climate,0,4);
         V["ambient_clock"]=E.bAmbientClock;
+        V["weather_mode"]=E.WeatherMode;
+        V["weather_time"]=RubyWeather::Wrap(E.WeatherTime);
         return V;
     }
 
@@ -158,6 +165,8 @@ namespace RubyProfile
         E.TourName=String(V.Get("tour_name"));
         E.Hour=V.Int("hour",0,3,1);E.Climate=V.Int("climate",0,4,0);
         E.bAmbientClock=V.Bool("ambient_clock");
+        E.WeatherMode=V.Int("weather_mode",0,RubyWeather::Variable,RubyWeather::Follow);
+        E.WeatherTime=RubyWeather::Wrap(V.Num("weather_time",0.));
         return E;
     }
 }
@@ -223,6 +232,8 @@ void FRubyCabinet::Update(int32 Slot)
     H.Km=std::max(0.,R.Data.Num("km"));
     H.Level=int32(std::clamp(R.Data.Get("eye").List[2].Number,0.,1.));
     H.Hour=R.Data.Int("hour",0,3,1);H.Climate=R.Data.Int("climate",0,4,0);
+    H.WeatherMode=R.Data.Int("weather_mode",0,RubyWeather::Variable,RubyWeather::Follow);
+    H.WeatherTime=RubyWeather::Wrap(R.Data.Num("weather_time",0.));
 }
 void FRubyCabinet::Refresh()
 {

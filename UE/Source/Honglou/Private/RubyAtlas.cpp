@@ -441,14 +441,25 @@ struct FRubyAtlasState
         if (Host && Host->Route && bTarget)
         {
             Preview=Host->Route(Player.At,Target);
-            if (Preview.empty()) { Notice=TEXT("兩處暫不相通，請確認樓層與落點。"); }
+            if (Preview.empty()) { Notice=RubyLex::English()?TEXT("No walking route to this point."):TEXT("此處暫無步行路線。"); }
         }
+        if (bTarget && !CanJump())
+            Notice=RubyLex::English()?TEXT("No safe landing here. Pick a clear spot."):TEXT("這裡無法安全落腳，請改選空地。");
         UpdateDistance();
+    }
+
+    void ClearSelection()
+    {
+        Selection=INDEX_NONE;
+        bTarget=false;
+        Preview.clear();
+        Distance=0.;
+        Notice.Reset();
     }
 
     void Select(int32 Id,bool bCenter)
     {
-        if (!Sites.IsValidIndex(Id)) { return; }
+        if (!Sites.IsValidIndex(Id)) { ClearSelection(); return; }
         Selection=Id;
         bTarget=true;
         const auto& Entry=Sites[Id];
@@ -480,15 +491,15 @@ struct FRubyAtlasState
         View.Place(V::Pair(Player.At),RoomAtPlayer>=0 ? std::max(SavedZoom,13.) : SavedZoom,Player.At.Level);
         Query.Reset(); Filter.Reset(); Notice.Reset(); Group=0;
         Search();
-        Selection=INDEX_NONE; bTarget=false; Preview.clear(); Distance=0.;
-        if (Sites.IsValidIndex(Id)) { Select(Id,true); return; }
+        ClearSelection();
+        if (Id!=INDEX_NONE) { Select(Id,true); return; }
         if (Host->GetRoute) { Preview=Host->GetRoute(); }
         if (!Preview.empty())
         {
             Selection=Host->GetGoal ? Host->GetGoal() : INDEX_NONE;
-            if (!Sites.IsValidIndex(Selection)) { Selection=INDEX_NONE; }
+            if (Selection!=INDEX_NONE && !Sites.IsValidIndex(Selection)) { ClearSelection(); return; }
             bTarget=true;
-            Target=Preview.back();
+            Target=Selection==INDEX_NONE ? Preview.back() : Sites[Selection].Target;
             UpdateDistance();
             return;
         }
@@ -497,20 +508,24 @@ struct FRubyAtlasState
         Select(Initial,false);
     }
 
-    void Pick(RubyMap::V Local)
+    void Pick(RubyMap::Point P,bool bFree)
     {
         using namespace RubyMap;
-        const V P=View.World(Local);
-        if (!Land.Contains(P)) { Notice=TEXT("此處超出輿圖範圍。"); return; }
-        if (View.Zoom>7.32)
+        // A failed pick must never leave T armed for the previous location.
+        ClearSelection();
+        if (P.Level<0 || P.Level>1 || !Land.Contains(V::Pair(P)))
         {
-            const int32 RoomId=Room(P,View.Layer);
+            Notice=RubyLex::English()?TEXT("Outside the map."):TEXT("此處超出輿圖範圍。");
+            return;
+        }
+        if (!bFree && View.Zoom>7.32)
+        {
+            const int32 RoomId=Room(V::Pair(P),P.Level);
             if (RoomId>=0) { Select(RoomId,false); return; }
         }
-        if (!Host || !Host->Nearest) { Notice=TEXT("此處尚未連接步行路網。"); return; }
-        const auto Floor=Host->Nearest(Point{P.X,P.Z,View.Layer},std::clamp(9./View.Zoom,.72,3.));
-        if (!Floor) { Notice=TEXT("無可站立的地面，請改選門前或走道。"); return; }
-        Selection=INDEX_NONE;
+        if (!Host || !Host->Nearest) { Notice=RubyLex::English()?TEXT("No walking surface found."):TEXT("此處尚未連接步行路網。"); return; }
+        const auto Floor=Host->Nearest(P,std::clamp(9./View.Zoom,.72,3.));
+        if (!Floor || Floor->Level!=P.Level) { Notice=TEXT("無可站立的地面，請改選門前或走道。"); return; }
         bTarget=true;
         Target=*Floor;
         MakeRoute();
@@ -518,7 +533,7 @@ struct FRubyAtlasState
 
     bool CanJump() const
     {
-        return Host && Host->Teleport && Sites.IsValidIndex(Selection) && Sites[Selection].bFast && Sites[Selection].bKnown;
+        return bTarget && Host && Host->Teleport && Host->CanTeleport && Host->CanTeleport(Selection,Target);
     }
 
     void EndPanel(RubyMap::EPanelExit Action)
@@ -822,7 +837,7 @@ namespace RubyMap
         {
             if (!HasMouseCapture() || E.GetEffectingButton()!=EKeys::LeftMouseButton) { return FReply::Unhandled(); }
             const V P=Local(G,E);
-            if (!bMoving && (P-Anchor).Length()<=4. && Data->View.Screen().Contains(P)) { Activate(P,Hit(P)); }
+            if (!bMoving && (P-Anchor).Length()<=4. && Data->View.Screen().Contains(P)) { Activate(P,Hit(P),E.IsShiftDown()); }
             bMoving=false;
             return FReply::Handled().ReleaseMouseCapture();
         }
@@ -854,10 +869,12 @@ namespace RubyMap
             for (const R& B : Reserved) { if (B.Overlaps(Box)) { return false; } }
             return true;
         }
-        void Activate(V LocalPoint,int32 Id)
+        void Activate(V LocalPoint,int32 Id,bool bFree)
         {
             auto& Cam=Data->View;
-            if (Id>=0) { Data->Select(Id,false); }
+            const V Location=Cam.World(LocalPoint);
+            if (Id==NoHit || (bFree && (Id>=0 || Id<=DistrictFirst))) { Data->Pick({Location.X,Location.Z,Cam.Layer},bFree); }
+            else if (Id>=0) { Data->Select(Id,false); }
             else if (Id<=DistrictFirst)
             {
                 const int32 I=DistrictFirst-Id;
@@ -865,8 +882,7 @@ namespace RubyMap
                 {
                     Data->Filter=Districts[I].Name;
                     Data->Query.Reset(); Data->Group=0; Data->Search();
-                    Data->Selection=INDEX_NONE;
-                    Data->bTarget=false; Data->Preview.clear(); Data->Notice.Reset();
+                    Data->ClearSelection();
                     Cam.Place(Districts[I].Position,I==3 || I==5 || I==9 ? 1.47 : 2.58,0);
                 }
             }
@@ -878,7 +894,6 @@ namespace RubyMap
             else if (Id==Plus || Id==Minus) { Cam.ZoomAt(Cam.Size*.5,Id==Plus ? 1.43 : 1./1.43); }
             else if (Id==FitAll) { Cam.Whole(); }
             else if (Id==PlayerHere) { Data->Home(); }
-            else { Data->Pick(LocalPoint); }
             if (Data->Refresh) { Data->Refresh(); }
         }
         void Interiors(FInk& Pen) const
@@ -1211,7 +1226,7 @@ namespace RubyMap
             RowSlot(Find,Action(TEXT("尋景"),[this](){Submit();},1),74);
             RowSlot(Find,Action(TEXT("清空"),[this]()
             {
-                Data->Query.Reset(); Data->Filter.Reset(); Data->Search(); Rebuild();
+                ApplyQuery(FString());
             }),69,0);
             Stack(Margin,Find,46,8);
             Margin->AddSlot().FillHeight(1.f)[SAssignNew(Sidebar,SBox)];
@@ -1222,7 +1237,9 @@ namespace RubyMap
             [
                 SNew(SBox).HeightOverride(29.f)
                 [
-                    ScaleLine(Script(TEXT("菱形為驛點　方框為房間　朱圈為收藏　青綠為已訪　│　放大可見門窗與陳設　│　點選空地預覽步行路線　│　圖上距離採遊戲世界縮尺"),14,Dust))
+                    ScaleLine(Script(RubyLex::English()
+                        ? TEXT("Diamond · stop     Square · room     Red ring · saved     Green · visited     |     T travels to any selected place, even on a first visit. Shift-click to pick a spot.")
+                        : TEXT("菱形為驛點　方框為房間　朱圈為收藏　青綠為已訪　│　初訪也可按 T 直接傳送　│　按住 Shift 點選任意落腳處　│　圖上距離採遊戲世界縮尺"),14,Dust))
                 ]
             ];
             ChildSlot
@@ -1243,13 +1260,7 @@ namespace RubyMap
             Data->Filter.Reset();
             Data->Query=Text;
             Data->Search();
-            if (!Data->Query.IsEmpty() || Data->Results.IsEmpty())
-            {
-                Data->Selection=INDEX_NONE;
-                Data->bTarget=false;
-                Data->Preview.clear();
-                Data->Notice.Reset();
-            }
+            Data->ClearSelection();
             Rebuild();
             return Data->Results.IsEmpty()?INDEX_NONE:Data->Results[0].Id;
         }
@@ -1271,6 +1282,7 @@ namespace RubyMap
             if (Key==EKeys::R) { Data->Home(); Rebuild(); return true; }
             if (Key==EKeys::Enter) { Go(false); return true; }
             if (Key==EKeys::F) { Go(true); return true; }
+            if (Key==EKeys::T) { Travel(); return true; }
             if (Key==EKeys::Slash) { FocusSearch(); return true; }
             if (Key==EKeys::PageUp || Key==EKeys::PageDown) { Turn(Key==EKeys::PageUp?-1:1); return true; }
             if (Key==EKeys::Tab)
@@ -1386,14 +1398,14 @@ namespace RubyMap
         void Travel()
         {
             if (!Data->CanJump()) { return; }
-            if (Data->Host->Teleport(Data->Selection)) { Data->EndPanel(EPanelExit::Back); return; }
-            Data->Notice=TEXT("驛點暫時無法傳送。"); Rebuild();
+            if (Data->Host->Teleport(Data->Selection,Data->Target)) { Data->EndPanel(EPanelExit::Back); return; }
+            Data->Notice=RubyLex::English()?TEXT("Unable to travel here. Choose another spot."):TEXT("此處暫時無法傳送，請重新選點。");
+            Rebuild();
         }
         void Clear()
         {
             if (Data->Host && Data->Host->ClearRoute) { Data->Host->ClearRoute(); }
-            Data->Selection=INDEX_NONE;
-            Data->bTarget=false; Data->Preview.clear(); Data->Distance=0.;
+            Data->ClearSelection();
             Data->Notice=TEXT("已收起路線。"); Rebuild();
         }
         void Bookmark()
@@ -1444,7 +1456,7 @@ namespace RubyMap
                 Stack(Name,ScaleLine(Script(Category(E),13,Minor)),22);
                 const FColumn Away=SNew(SVerticalBox);
                 const FString Distance=MetresLabel((V::Pair(E.Target)-V::Pair(Data->Player.At)).Length());
-                const FString Visited=E.bKnown ? (E.bFast ? TEXT("可傳送") : TEXT("已訪")) : TEXT("未到訪");
+                const FString Visited=E.bKnown ? TEXT("已訪") : TEXT("未到訪");
                 Stack(Away,ScaleLine(Script(Distance,14,Major),HAlign_Right),28);
                 Stack(Away,ScaleLine(Script(Visited,13,Minor),HAlign_Right),23);
                 const FRow Card=SNew(SHorizontalBox);
@@ -1476,8 +1488,9 @@ namespace RubyMap
             const FAtlasEntry* E=bSelected ? &Data->Sites[Data->Selection] : nullptr;
             FString Title=Data->bTarget ? TEXT("自由選點") : TEXT("任選一處");
             FString Sub=Data->bTarget ? (Data->Target.Level ? TEXT("樓上") : TEXT("地面")) : TEXT("點地圖或右欄地名，預覽路線");
-            FString Info=Data->bTarget ? TEXT("已對準附近可站立的地面。可選步行引導，或沿路自動漫遊。")
-                : TEXT("放大可見房間、門窗與樓梯。切換樓層後，點選房間即可前往。");
+            FString Info=Data->bTarget
+                ? (RubyLex::English()?TEXT("Choose a walking guide, follow the route or press T to travel here."):TEXT("已對準可站立的地面。可選步行引導、循路漫遊，或按 T 直接傳送。"))
+                : (RubyLex::English()?TEXT("Select a place or room. Press Tab to change floors, then T to travel."):TEXT("可選景點或房間。按 Tab 換層，選定後按 T 直接傳送。"));
             FString Citation;
             if (E)
             {
@@ -1530,9 +1543,9 @@ namespace RubyMap
                 [Action(TEXT("循路漫遊　F"),[this](){Go(true);},2,bWalk,17)];
             Stack(Page,Walk,51,7);
             const FRow Bar=SNew(SHorizontalBox);
-            const FString Jump=E && E->bFast ? (E->bKnown ? TEXT("傳送") : TEXT("尚未到訪")) : TEXT("無驛點");
+            const FString Jump=RubyLex::English()?TEXT("Travel   T"):TEXT("直接傳送　T");
             Bar->AddSlot().FillWidth(1.f).Padding(0,0,6,0)
-                [Action(Jump,[this](){Travel();},0,Data->CanJump())];
+                [Action(Jump,[this](){Travel();},1,Data->CanJump(),16)];
             Bar->AddSlot().FillWidth(1.f).Padding(0,0,6,0)
                 [Action(TEXT("原文對讀"),[this](){Data->EndPanel(EPanelExit::Read);},0,bSelected && Data->Host && Data->Host->OnRead)];
             Bar->AddSlot().FillWidth(1.f)
@@ -1614,6 +1627,17 @@ int32 FRubyAtlas::FindText(const FString& Query)
     return Panel.IsValid()?Panel->ApplyQuery(Query):INDEX_NONE;
 }
 
+bool FRubyAtlas::SelectPoint(FPoint Position)
+{
+    const TSharedPtr<RubyMap::SAtlasWindow> Panel=State ? State->Widget.Pin() : nullptr;
+    if (!Panel) return false;
+    State->Pick(Position,true);
+    if (State->bTarget)
+        State->View.Place(RubyMap::V::Pair(State->Target),State->View.Zoom,State->Target.Level);
+    Panel->Rebuild();
+    return State->CanJump();
+}
+
 void FRubyAtlas::Close()
 {
     if (!State) { return; }
@@ -1647,4 +1671,3 @@ void FRubyAtlas::Shutdown()
     }
     State.Reset();
 }
-

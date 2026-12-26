@@ -135,11 +135,12 @@ void ARubySeason::TickAudio(float Dt)
         const float Bamboo=RubySound::Presence(S.Bamboo,At);
         const float Outside=(S.bIndoor ? .254f : 1.f)*(S.bMenu ? .47f : 1.f);
         S.Targets[0]=S.bMenu ? .84f : 1.f;
-        S.Targets[1]=(S.Season==4 ? .51f : .74f)*Outside*(1.f-.49f*FMath::Max(Water,Bamboo));
+        S.Targets[1]=(.74f-.23f*S.Rain)*Outside*(1.f-.49f*FMath::Max(Water,Bamboo));
         S.Targets[2]=Water*Outside;
         S.Targets[3]=Bamboo*Outside*(1.f-Water*.49f);
-        S.Targets[4]=S.Hour!=3 && S.Season<3 ? .88f*Outside : 0.f;
-        S.Targets[5]=S.Hour==3 && S.Season!=3 ? .87f*Outside : 0.f;
+        const float Wildlife=RubyWeather::Season(S.Season)==3 ? 0.f : Outside*(1.f-FMath::Max(S.Rain,S.Snow));
+        S.Targets[4]=S.Hour!=3 ? .88f*Wildlife : 0.f;
+        S.Targets[5]=S.Hour==3 ? .87f*Wildlife : 0.f;
         S.Targets[6]=S.Rain*(S.bIndoor ? .47f : .97f)*(S.bMenu ? .71f : 1.f);
         S.Targets[7]=S.bIndoor ? .87f : 0.f;
     }

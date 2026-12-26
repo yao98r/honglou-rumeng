@@ -87,7 +87,7 @@ namespace RubyFauna
         TArray<FNear,TInlineAllocator<24>> Candidates[8];
         for (int32 Tier=0;Tier<2;++Tier)
         {
-            if (Tier && (S.Hour==3 || S.Season==4)) break;
+            if (Tier && (S.Hour==3 || S.Precip>=3)) break;
             const auto& Cells=Tier ? S.Flight : S.Low;
             const int32 Span=Tier ? FMath::CeilToInt((96.*Radius+56.)/32.) : 2;
             for (int32 X=-Span;X<=Span;++X)
@@ -98,7 +98,7 @@ namespace RubyFauna
                 for (int32 I : *Group)
                 {
                     const auto& A=S.Sites[I];
-                    if (!RubyMotion::Present(A.Kind,S.Hour,S.Season) || !S.Meshes.Contains(Rigs[A.Kind].Name)) continue;
+                    if (!RubyMotion::Present(A.Kind,S.Hour,S.Precip>=3 ? S.Precip : RubyWeather::Season(S.Season)) || !S.Meshes.Contains(Rigs[A.Kind].Name)) continue;
                     const bool bActive=S.Active.Contains(I);
                     const double D=(S.Eye-A.P).SizeSquared();
                     const double Reach=Radius*RubyMotion::Ranges[A.Kind]+A.U+(bActive ? 2.1 : 0.);
@@ -215,12 +215,13 @@ void ARubySeason::TickWildlife(float Dt)
     const double D=(S.Eye-S.PrevEye).SizeSquared();
     const bool bSnap=S.OldKey<0 || D>400.;
     S.PickWait-=Dt;
-    if (S.OldKey!=Key || D>17. || (S.PickWait<=0.f && D>.49))
+    if (S.OldKey!=Key || S.OldPrecip!=S.Precip || D>17. || (S.PickWait<=0.f && D>.49))
     {
         RubyFauna::Select(this,S,bSnap);
         S.PickWait=S.bIndoor ? .37f : .246f;
     }
-    TickAir(Dt,bSnap,S.OldKey<0 || (S.OldKey/4)%5!=S.Season,S.OldKey%4!=S.Quality);
+    TickAir(Dt,bSnap,S.OldPrecip!=S.Precip,S.OldKey%4!=S.Quality);
+    S.OldPrecip=S.Precip;
     S.OldKey=Key;
 
     for (auto It=S.Active.CreateIterator();It;++It)

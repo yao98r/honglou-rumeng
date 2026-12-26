@@ -106,6 +106,28 @@ namespace RubyPrecip
     }
 }
 
+void ARubySeason::ProbeWeather(float& Rain,float& Snow,float& Wet,float& Frost,int32& Visible,int32& Leaks) const
+{
+    Rain=Snow=Wet=Frost=0.f;
+    Visible=Leaks=0;
+    if (!State) return;
+    const auto& S=*State;
+    Rain=S.Rain; Snow=S.Snow; Wet=S.SkyNow.Wet; Frost=S.SkyNow.Frost;
+    for (const auto& Slot : S.Air)
+    {
+        if (Slot.Season<3 || !Slot.Planes || !Slot.Planes->IsVisible()) continue;
+        const int32 N=Slot.Planes->GetInstanceCount();
+        Visible+=N;
+        for (int32 I=0;I<N;++I)
+        {
+            FTransform Matrix;
+            if (!Slot.Planes->GetInstanceTransform(I,Matrix,false)) { ++Leaks; continue; }
+            const auto P=RubyAir::Author(Matrix.GetLocation());
+            if (!S.Open(FMath::FloorToInt(P.X),FMath::FloorToInt(P.Z))) ++Leaks;
+        }
+    }
+}
+
 void ARubySeason::SetupAir()
 {
     FRubySeasonRuntime& S=*State;
@@ -149,11 +171,11 @@ void ARubySeason::TickAir(float Dt, bool bSnap, bool bClimateChanged, bool bQual
     auto& Front=S.Air[S.Front];
     auto& Back=S.Air[1-S.Front];
     Front.Quality=S.Quality;
-    Front.Season=S.Season;
+    Front.Season=S.Precip;
     const FVector Delta=Front.Center-S.Eye;
-    const bool bMoved=S.Season>=3 ?
+    const bool bMoved=S.Precip>=3 ?
         (RubyAir::Cell(S.Eye.X,S.Eye.Z,1.)!=RubyAir::Cell(Front.Center.X,Front.Center.Z,1.) || FMath::Abs(Delta.Y)>3.) :
-        (S.Season!=1 && Delta.X*Delta.X+Delta.Z*Delta.Z>=5.29);
+        (S.Precip!=1 && Delta.X*Delta.X+Delta.Z*Delta.Z>=5.29);
     if (bSnap || bClimateChanged || bQualityChanged || bMoved)
         RubyPrecip::Populate(S,Front);
     static const float Target[]={.853f,1.f,.827f,.324f};
@@ -167,7 +189,9 @@ void ARubySeason::TickAir(float Dt, bool bSnap, bool bClimateChanged, bool bQual
     {
         if (!A.Planes->IsVisible()) continue;
         A.Surface->SetScalarParameterValue(TEXT("AirTime"),float(S.Time));
-        A.Surface->SetScalarParameterValue(TEXT("Presence"),&A==&Front ? Presence : 1.f-Presence);
+        const float Amount=A.Season==4 ? S.Rain : (A.Season==3 ? S.Snow : 1.f);
+        A.Surface->SetScalarParameterValue(TEXT("RainStrength"),S.Rain);
+        A.Surface->SetScalarParameterValue(TEXT("Presence"),(&A==&Front ? Presence : 1.f-Presence)*FMath::Sqrt(Amount));
         A.Surface->SetScalarParameterValue(TEXT("Brightness"),S.Luminance);
         A.Surface->SetVectorParameterValue(TEXT("Observer"),RubyAir::Vec(S.Eye));
         A.Surface->SetVectorParameterValue(TEXT("ViewRight"),RubyAir::Vec(Basis.GetUnitAxis(EAxis::Y)));

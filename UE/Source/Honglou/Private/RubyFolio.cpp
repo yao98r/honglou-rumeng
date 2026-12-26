@@ -1,4 +1,5 @@
 #include "RubyFolio.h"
+#include "RubyWeatherText.h"
 #include "RubyLanguage.h"
 #include "RubyTale.h"
 
@@ -84,8 +85,8 @@ namespace RubyMenu
     enum class EPrompt : int32 { None,Quit,Front,Begin,Overwrite,Load,Reset };
     enum class ESetting : int32
     {
-        Hour,Climate,Clock,Quality,Cap,Fov,Sensitivity,Sway,Master,Music,Ambient,FX,Narration,Dialogue,
-        Interface,Speech,Caption,VolumeLanguage,Fullscreen,Reverse,Minimap,Guide,Hud,Subtitles,AutoCamera,FirstPerson
+        Hour,Climate,Clock,SkyMode,Quality,Cap,Fov,Sensitivity,Sway,Master,Music,Ambient,FX,Narration,Dialogue,
+        Interface,Caption,VolumeLanguage,Fullscreen,Reverse,Minimap,Guide,Hud,Subtitles,AutoCamera,FirstPerson
     };
     struct FCommand
     {
@@ -148,11 +149,13 @@ namespace RubyMenu
         {
             case ESetting::Hour:P.Hour=Value;break;
             case ESetting::Climate:P.Climate=Value;break;
+            case ESetting::SkyMode:
+                P.WeatherMode=Value;
+                break;
             case ESetting::Clock:P.bAmbientClock=Value!=0;break;
             case ESetting::Quality:P.Quality=Value;break;
             case ESetting::Cap:P.Cap=Value;break;
-            case ESetting::Interface:P.bEnglish=Value!=0;break;
-            case ESetting::Speech:P.bEnglishSpeech=Value!=0;break;
+            case ESetting::Interface:P.bEnglish=P.bEnglishSubs=Value!=0;break;
             case ESetting::Caption:P.bEnglishSubs=Value!=0;break;
             case ESetting::VolumeLanguage:P.BookLanguage=FMath::Clamp(Value,0,2);break;
             case ESetting::Fullscreen:P.bFullscreen=Value!=0;break;
@@ -166,16 +169,14 @@ namespace RubyMenu
             default:checkNoEntry();break;
         }
     }
-    static const TCHAR* const HourNames[]={TEXT("清晨"),TEXT("晴晝"),TEXT("斜陽"),TEXT("月夜")};
-    static const TCHAR* const Climates[]={TEXT("春和"),TEXT("荷夏"),TEXT("秋色"),TEXT("冬雪"),TEXT("聽雨")};
+    static const TCHAR* const HourNames[]={TEXT("清晨"),TEXT("白晝"),TEXT("斜陽"),TEXT("月夜")};
+    static const TCHAR* const EnHours[]={TEXT("Dawn"),TEXT("Day"),TEXT("Dusk"),TEXT("Night")};
+    static const TCHAR* const Climates[]={TEXT("春和"),TEXT("荷夏"),TEXT("秋色"),TEXT("冬日")};
+    static const TCHAR* const EnSeasons[]={TEXT("Spring"),TEXT("Summer"),TEXT("Autumn"),TEXT("Winter")};
     static const TCHAR* const SlotNames[]={TEXT("自動記錄"),TEXT("第一卷"),TEXT("第二卷"),TEXT("第三卷")};
     static const TCHAR* const Seasons[]={TEXT("停留此時"),TEXT("隨時間流轉")};
     static const TCHAR* const Qualities[]={TEXT("輕量"),TEXT("均衡"),TEXT("精緻"),TEXT("極景")};
     static const TCHAR* const Limits[]={TEXT("不限"),TEXT("60"),TEXT("90"),TEXT("120")};
-    static FString Time(int32 Hour,int32 Climate)
-    {
-        return FString(HourNames[FMath::Clamp(Hour,0,3)])+TEXT(" · ")+Climates[FMath::Clamp(Climate,0,4)];
-    }
     class SMenu;
 }
 
@@ -401,7 +402,7 @@ namespace RubyMenu
                 case EOp::Language:{
                     auto& V=S.Cabinet->Settings;
                     V.bEnglish=!V.bEnglish;
-                    V.bEnglishSubs=V.bEnglishSpeech=V.bEnglish;
+                    V.bEnglishSubs=V.bEnglish;
                     if(V.BookLanguage!=2)V.BookLanguage=V.bEnglish?1:0;
                     S.Apply(true);
                     S.Refresh();
@@ -440,6 +441,8 @@ namespace RubyMenu
                 case EOp::Option:
                     SetOption(S.Cabinet->Settings,static_cast<ESetting>(C.Arg),C.Choice);
                     S.Apply(true);
+                    if (S.Page==EPage::Pause && C.Arg==static_cast<int32>(ESetting::FirstPerson))
+                        S.Finish(EAction::Resume);
                     break;
                 default:break;
             }
@@ -709,7 +712,7 @@ namespace RubyMenu
             P.Edge(Scene.Inset(4,4),Gold);
             P.Corner(Scene.Inset(7,7),Gold,10.);
             P.Text({Scene.X+12,Scene.Y+9,146,55},S.Snapshot.Scene.IsEmpty()?FString(TEXT("換一景")):S.Snapshot.Scene,25,Honey,true);
-            P.Text({Scene.X+162,Scene.Y+11,145,54},Time(S.Snapshot.Hour,S.Snapshot.Climate),15,Light);
+            P.Text({Scene.X+162,Scene.Y+11,145,54},RubyWeather::Stamp(S.Snapshot.Hour,S.Snapshot.Climate,0,0.,RubyLex::English()),15,Light);
             Link(Scene,Next);
             P.Text({Scene.X,Scene.Base()+3,Scene.W,27},TEXT("左右鍵換景"),12,Light);
         }
@@ -719,16 +722,20 @@ namespace RubyMenu
             const double X=255.,Y=(P.H-920.)*.5;
             Seal({X-35,Y+33,70,70});
             P.Text({X-203,Y+119,406,58},S.Snapshot.Place.IsEmpty()?FString(TEXT("遊園小憩")):S.Snapshot.Place,31,Light,true);
-            P.Text({X-200,Y+184,400,37},S.Snapshot.District+TEXT("　")+Time(S.Snapshot.Hour,S.Snapshot.Climate),17,Honey);
+            P.Text({X-200,Y+184,400,37},S.Snapshot.District+TEXT("　")+RubyWeather::Stamp(S.Snapshot.Hour,S.Snapshot.Climate,
+                S.Cabinet->Settings.WeatherMode,S.Cabinet->Settings.WeatherTime,RubyLex::English()),17,Honey);
             P.Rule(X-165,Y+236,330,Gold);
             int32 I=0;
             const auto Item=[&](const FString& Label,FCommand C)
             {
-                Mast(X,Y+251+I*51.,50.,Label,C,I==0);
+                Mast(X,Y+251+I*47.,46.,Label,C,I==0);
                 ++I;
             };
             const bool bDrama=S.Host->Tale && S.Host->Tale->Active();
             Item(bDrama?TEXT("回到現場"):TEXT("繼續漫遊"),{EOp::Resume});
+            const bool Eye=S.Cabinet->Settings.bFirstPerson;
+            Item(RubyLex::English() ? (Eye?TEXT("Third person   V"):TEXT("First person   V")) :
+                (Eye?TEXT("切回第三人稱　V"):TEXT("第一人稱遊園　V")),FCommand::Set(ESetting::FirstPerson,Eye?0:1));
             if(bDrama)Item(TEXT("當前劇情"),Cmd(FRubyTale::ECmd::Read));
             Item(TEXT("遊園輿圖"),{EOp::Atlas});
             if(!bDrama)Item(TEXT("遊園路線"),FCommand::Open(EPage::Tours));
@@ -783,9 +790,10 @@ namespace RubyMenu
             const FRubyPreferences& A=S.Cabinet->Settings;
             Frame(R,TEXT("遊園設定"),S.Cabinet->bReadOnly?TEXT("本次遊園有效，偏好檔案唯讀"):TEXT("調整時即時預覽，放開滑桿便會儲存"));
             const double X=R.X+43,Y=R.Y+115,W=R.W-86,H=41.;
-            Choices({X,Y,W,H},TEXT("時辰"),ESetting::Hour,HourNames,A.Hour);
-            Choices({X,Y+48,W,H},TEXT("景候"),ESetting::Climate,Climates,A.Climate);
-            Choices({X,Y+96,W,H},TEXT("時光"),ESetting::Clock,Seasons,A.bAmbientClock?1:0);
+            SeasonRows(X,Y,W,H,A);
+            Choices({X,Y+96,W-239,H},TEXT("時光"),ESetting::Clock,Seasons,A.bAmbientClock?1:0);
+            Button({X+W-228.,Y+96,228.,H},FString(A.bEnglish?TEXT("Y   Weather · "):TEXT("Y　天氣 · "))+
+                RubyWeather::Name(A.WeatherMode,A.bEnglish),FCommand::Open(EPage::Weather),2);
             P.Rule(X,Y+149,W,Brass);
             Choices({X,Y+161,W,H},TEXT("畫質"),ESetting::Quality,Qualities,A.Quality);
             Choices({X,Y+209,W,H},TEXT("幀率上限"),ESetting::Cap,Limits,A.Cap);
@@ -826,6 +834,58 @@ namespace RubyMenu
             P.Text({X+178,R.Base()-90,W-356.,52.},Notice,14,S.Status.IsEmpty()?Muted:Red);
         }
 
+        void SeasonRows(double X,double Y,double W,double H,const FRubyPreferences& A)
+        {
+            if(A.bEnglish)
+            {
+                Choices({X,Y,W,H},TEXT("Hour"),ESetting::Hour,EnHours,A.Hour);
+                Choices({X,Y+48,W,H},TEXT("Season"),ESetting::Climate,EnSeasons,RubyWeather::Season(A.Climate));
+            }
+            else
+            {
+                Choices({X,Y,W,H},TEXT("時辰"),ESetting::Hour,HourNames,A.Hour);
+                Choices({X,Y+48,W,H},TEXT("季節"),ESetting::Climate,Climates,RubyWeather::Season(A.Climate));
+            }
+        }
+        void Weather()
+        {
+            const auto& A=S.Cabinet->Settings;
+            const bool EN=A.bEnglish;
+            // Keep the western half of the scene unobscured for the live preview.
+            const FBoxArea R{P.W-824.,(P.H-696.)*.5,784.,696.};
+            Frame(R,EN?TEXT("Weather"):TEXT("四時風物"),EN?TEXT("Y   ·   Live preview"):TEXT("Y　·　即時預覽"));
+            const double X=R.X+42.,Y=R.Y+122.,W=R.W-84.;
+            SeasonRows(X,Y,W,40.,A);
+            P.Rule(X,Y+109.,W,Brass);
+            Left({X,Y+119.,W,38.},EN?TEXT("Weather     1 – 8"):TEXT("天氣　　1 至 8 快選"),17,Pine);
+            const double Pitch=(W+10.)/4.;
+            for(int32 I=0;I<=RubyWeather::Variable;++I)
+            {
+                const FString Label=FString::FromInt(I+1)+TEXT("  ")+RubyWeather::Name(I,EN);
+                Button({X+(I%4)*Pitch,Y+165.+(I/4)*62.,Pitch-10.,52.},Label,FCommand::Set(ESetting::SkyMode,I),
+                    I==A.WeatherMode?1:0,true,17);
+            }
+            const bool Auto=A.WeatherMode==RubyWeather::Variable;
+            const auto Now=RubyWeather::Stamp(A.Hour,A.Climate,A.WeatherMode,A.WeatherTime,EN);
+            P.Fill({X,Y+305,W,77},Colour(0x233c37,.063f));
+            Left({X+16,Y+305,W*.59-18.,77},Now,19,Pine,!EN);
+            if(Auto)
+            {
+                const int32 Next=RubyWeather::Sky(A.Climate,A.WeatherMode,A.WeatherTime+RubyWeather::Interval);
+                const int32 Until=FMath::CeilToInt(RubyWeather::Interval-std::fmod(A.WeatherTime,RubyWeather::Interval));
+                const FString More=EN ? FString::Printf(TEXT("Next · %s in %d s"),RubyWeather::Name(Next,EN),Until) :
+                    FString::Printf(TEXT("約 %d 秒後　%s"),Until,RubyWeather::Name(Next,EN));
+                P.Text({X+W*.55,Y+305,W*.45-16.,77},More,16,Sea,false,EJustify::Right);
+            }
+            else P.Text({X+W*.59,Y+305,W*.41-16.,77},RubyWeather::Name(A.WeatherMode,EN),16,Sea,false,EJustify::Right);
+            Left({X,Y+394,W,35.},EN?TEXT("Seasonal follows the scene. Dynamic advances while you explore."):
+                TEXT("隨景沿用季節與故事安排。自然變化會隨你在園中行走的時間推進。"),16,Muted);
+            Left({X,Y+429,W,35.},EN?TEXT("Rain fades under cover. The forecast pauses in menus and films."):
+                TEXT("入室後雨聲轉輕。選單、留景與影片播放時，天氣進度暫停。"),16,Muted);
+            P.Rule(X,Y+482,W,Brass);
+            Left({X,Y+499,W-195.,47.},S.Status.IsEmpty()?(EN?TEXT("Y   Return"):TEXT("Y　返回")):S.Status,15,S.Status.IsEmpty()?Muted:Red);
+            Button({R.Right()-215.,Y+499,173.,47.},TEXT("完成"),{EOp::Back,1},2,true,18,true);
+        }
         void Language()
         {
             Veil(.42f);
@@ -841,13 +901,14 @@ namespace RubyMenu
             if(Drama)
             {
                 Choices({X,Y+148,W,H},EN?TEXT("Subtitles"):TEXT("影片字幕"),ESetting::Caption,Two,A.bEnglishSubs?1:0);
-                Choices({X,Y+222,W,H},EN?TEXT("Voices"):TEXT("影片配音"),ESetting::Speech,Two,A.bEnglishSpeech?1:0);
+                Left({X,Y+222,W,H},EN?TEXT("Original Mandarin · Dialogue and narration have separate volume controls."):
+                    TEXT("中文原聲　·　旁白與人物對白可在設定中分別調整音量。"),17,Muted);
             }
             P.Rule(X,R.Base()-174,W,Brass);
-            Left({X,R.Base()-159,W,39},EN?TEXT("L switches languages together. B changes the reading layout."):
-                TEXT("L 一鍵切換整體語言。閱讀全文時，按 B 切換原文、英譯與對讀。"),16,Muted);
-            if(Drama)Left({X,R.Base()-120,W,38},EN?TEXT("During films, U changes subtitles and I changes voices."):
-                TEXT("影片播放中，按 U 只切換字幕，按 I 只切換配音。"),16,Muted);
+            Left({X,R.Base()-159,W,39},EN?TEXT("L switches the interface and subtitles. B changes the reading layout."):
+                TEXT("L 切換介面與字幕。閱讀全文時，按 B 切換原文、英譯與對讀。"),16,Muted);
+            if(Drama)Left({X,R.Base()-120,W,38},EN?TEXT("During films or character previews, press U to switch subtitles only."):
+                TEXT("看影片或情榜試鏡時，按 U 單獨切換字幕。"),16,Muted);
             Button({R.Right()-216.,R.Base()-74,164.,46.},TEXT("完成"),{EOp::Back,1},2,true,18,true);
             if(!S.Status.IsEmpty())Left({X,R.Base()-74,W-188.,46.},S.Status,15,Red);
         }
@@ -857,16 +918,16 @@ namespace RubyMenu
             const FBoxArea R=Center(1228,874);
             Frame(R,TEXT("遊園指南"),TEXT("初次進園，順著水聲走到沁芳亭"));
             struct FHint { const TCHAR* Key;const TCHAR* Caption; };
-            static const FHint Hints[]={
+            const FHint Hints[]={
                 {TEXT("W A S D"),TEXT("移動，Shift 快走。第三人稱開啟自動視角時，長按 A 或 D 轉向。")},
                 {TEXT("V"),TEXT("切換第一、第三人稱。第一人稱用滑鼠轉頭，A、D 左右平移。")},
                 {TEXT("滑鼠 ／ Q"),TEXT("滑鼠或方向鍵環視。Q 或右鍵細看，滾輪調遠近。")},
                 {TEXT("E"),TEXT("對準門窗即可開合。靠近長凳坐下，再按一次起身。")},
-                {TEXT("M"),TEXT("展開輿圖。拖曳移圖，滾輪縮放，Tab 換層，Esc 收圖。")},
+                {TEXT("M ／ T"),RubyLex::English()?TEXT("M opens the map. Tab changes floors. Pick a place and press T to travel."):TEXT("M 開輿圖，Tab 換層。選好景點或房間後按 T 直接傳送，初訪也可。")},
                 {TEXT("F"),TEXT("選好路線後循路漫遊。再按一次或移動便會停步。")},
                 {TEXT("G ／ H"),TEXT("分別收起步行指引或所有介面，再按一次恢復。")},
                 {TEXT("J"),TEXT("查閱附近的原文、詩詞與器用紀錄。書冊內按 F 檢索。")},
-                {TEXT("C ／ X"),TEXT("C 或滑鼠中鍵回正，X 開關自動視角。按 T 調整設定。")},
+                {TEXT("C ／ X ／ Y"),RubyLex::English()?TEXT("C centres the view. X toggles auto camera. Y opens weather. T opens settings."):TEXT("C 回正，X 開關自動視角。按 Y 選天氣，按 T 調整設定。")},
                 {TEXT("P ／ F12"),TEXT("留景模式可用滾輪調視角。F12 可保存無字畫面。")},
                 {TEXT("F5 ／ F6 ／ F9"),TEXT("寫入自動記錄、開啟手動存檔、讀取存檔。")},
                 {TEXT("Esc ／ F1 ／ F11"),TEXT("開啟遊園選單或返回上一頁。F1 查看本頁，F11 切換全螢幕。")}
@@ -879,7 +940,9 @@ namespace RubyMenu
                 Left({B.X+245,B.Y+4,B.W-257,45},Hints[I].Caption,17,Ink);
             }
             P.Rule(R.X+47,R.Base()-93,R.W-94);
-            P.Text({R.X+47,R.Base()-85,R.W-94,51},TEXT("可自由遊園。點選地圖上的去處，再選步行或循路。菱形驛點初訪後可傳送。"),16,Muted);
+            P.Text({R.X+47,R.Base()-85,R.W-94,51},RubyLex::English()
+                ? TEXT("Shift-click a spot on the map. Enter guides, F follows and T travels, even on a first visit.")
+                : TEXT("輿圖可拖曳、滾輪縮放，按住 Shift 點選落腳處。Enter 步行引導，F 循路，T 直接傳送，Esc 收圖。"),16,Muted);
         }
 
         void About()
@@ -939,7 +1002,7 @@ namespace RubyMenu
                 {
                     Left({X,Row.Y+9,W,44},H.Name.IsEmpty()?H.District:H.Name,23,FG,true);
                     const FString Caption=H.District+(H.Level>0?TEXT("　樓上　"):TEXT("　地面　"))+
-                        Time(H.Hour,H.Climate)+(RubyLex::English()?FString::Printf(TEXT("  %.2f km"),H.Km):FString::Printf(TEXT("　%.2f 公里"),H.Km));
+                        RubyWeather::Stamp(H.Hour,H.Climate,H.WeatherMode,H.WeatherTime,RubyLex::English())+(RubyLex::English()?FString::Printf(TEXT("  %.2f km"),H.Km):FString::Printf(TEXT("　%.2f 公里"),H.Km));
                     Left({X,Row.Y+50,W,31},Caption,15,Sub);
                     const FString Source=H.bBackup ? TEXT("從備援讀取　") : (H.bTemporary ? TEXT("暫存復原　") : (H.bLegacy ? TEXT("舊版存卷　"):TEXT("")));
                     Left({X,Row.Y+83,W,32},Source+H.Date,14,Sub);
@@ -1065,6 +1128,7 @@ namespace RubyMenu
                 case EPage::Pause:Pause();break;
                 case EPage::Language:Language();break;
                 case EPage::Options:Options();break;
+                case EPage::Weather:Weather();break;
                 case EPage::Help:Help();break;
                 case EPage::About:About();break;
                 case EPage::Save:
@@ -1121,6 +1185,36 @@ namespace RubyMenu
             auto& S=*State;
             if (Key==EKeys::Escape) { Execute({EOp::Back}); return true; }
             if(Key==EKeys::L && S.Prompt==EPrompt::None) { Execute({EOp::Language});return true; }
+            if(S.Prompt==EPrompt::None && (S.Page==EPage::Options || S.Page==EPage::Weather) && Key==EKeys::Y)
+            {
+                Execute(S.Page==EPage::Weather?FCommand{EOp::Back}:FCommand::Open(EPage::Weather));
+                return true;
+            }
+            if(S.Prompt==EPrompt::None && S.Page==EPage::Weather)
+            {
+                const FKey Row[]={EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,EKeys::Five,EKeys::Six,EKeys::Seven,EKeys::Eight};
+                const FKey Pad[]={EKeys::NumPadOne,EKeys::NumPadTwo,EKeys::NumPadThree,EKeys::NumPadFour,
+                                  EKeys::NumPadFive,EKeys::NumPadSix,EKeys::NumPadSeven,EKeys::NumPadEight};
+                for (int32 I=0;I<=RubyWeather::Variable;++I) if (Key==Row[I] || Key==Pad[I])
+                {
+                    Execute(FCommand::Set(ESetting::SkyMode,I));
+                    return true;
+                }
+            }
+            if (Key==EKeys::V && S.Prompt==EPrompt::None && S.Page==EPage::Pause)
+            {
+                Execute(FCommand::Set(ESetting::FirstPerson,S.Cabinet->Settings.bFirstPerson?0:1));
+                return true;
+            }
+            if(Key==EKeys::U && S.Prompt==EPrompt::None && S.Page==EPage::Drama &&
+               S.Host->Tale && S.Host->Tale->Sheet==FRubyTale::ESheet::Cast)
+            {
+                auto& V=S.Cabinet->Settings;
+                V.bEnglishSubs=!V.bEnglishSubs;
+                S.Cabinet->SaveSettings();
+                S.Refresh();
+                return true;
+            }
             if (S.Prompt==EPrompt::None && S.Page==EPage::Drama && S.Host->OnScriptKey &&
                 (Hot.Op==EOp::None || (Key!=EKeys::Enter && Key!=EKeys::SpaceBar)) && S.Host->OnScriptKey(Key)) return true;
             if (S.Prompt==EPrompt::None && S.Page==EPage::Front && (Key==EKeys::Two || Key==EKeys::NumPadTwo))
@@ -1424,4 +1518,3 @@ const TArray<int32>& FRubyFolio::TourStops(int32 Index) const
     static const TArray<int32> Empty;
     return State && State->Trips.IsValidIndex(Index) ? State->Trips[Index].Stops : Empty;
 }
-

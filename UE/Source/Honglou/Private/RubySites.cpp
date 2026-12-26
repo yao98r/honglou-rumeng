@@ -1,4 +1,5 @@
 #include "RubyJourney.h"
+#include "RubyLanguage.h"
 #include "HonglouGameMode.h"
 #include "RubyDoors.h"
 #include "Dom/JsonObject.h"
@@ -124,8 +125,8 @@ bool FRubyJourney::Catalogue()
         for (const auto& Alias:Places[I]->AsObject()->GetArrayField(TEXT("alias")))
             Indices.FindOrAdd(Alias->AsString(),I);
     }
-    UE_LOG(LogTemp,Display,TEXT("HL_SITES_READY places=%d rooms=%d travel=%d notes=%d"),
-        PlaceCount,Rooms.Num(),NumFast,Notes.Num());
+    UE_LOG(LogTemp,Display,TEXT("HL_SITES_READY places=%d rooms=%d travel=%d stops=%d notes=%d"),
+        PlaceCount,Rooms.Num(),Sites.Num(),NumFast,Notes.Num());
     return true;
 }
 
@@ -223,7 +224,7 @@ void FRubyJourney::Scan(bool bForce)
         if (Found>=0)
         {
             Cue(TEXT("discover"));
-            Announce(Label(Found),TEXT("已開放傳送"));
+            Announce(Label(Found),RubyLex::English()?TEXT("First visit to this stop"):TEXT("初訪驛點"));
         }
         else if (NewDistrict!=District) Announce(NewDistrict,TEXT("走入"));
         else if (Before!=Here && Room>=0 && Added.Contains(Room))

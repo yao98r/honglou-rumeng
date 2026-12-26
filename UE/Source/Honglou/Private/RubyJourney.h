@@ -46,7 +46,6 @@ struct FRubyJourney : TSharedFromThis<FRubyJourney>
     int32 FilmTicket=0;
     TSharedPtr<FJsonObject> Reels,ReelsEN;
     void SetLanguage(bool bAll);
-    bool bLastSpeech=false;
     void StartFilm(bool Reprise=false);
     bool HasNextFilm() const;
     bool ContinueFilm();
@@ -134,7 +133,8 @@ struct FRubyJourney : TSharedFromThis<FRubyJourney>
     void HidePanels();
     void Quit();
     void RequestPhoto(const FString& File=FString(),bool bInterface=false);
-    bool Travel(int32 Id);
+    bool CanTravel(int32 Id,FPoint Destination) const;
+    bool Travel(int32 Id,FPoint Destination);
     bool Target(int32 Id,FPoint Destination,bool bAuto);
     bool ExternalTarget(const FString& Id,bool bFollow);
     void Tour(int32 Index,bool bFollow);
@@ -148,4 +148,3 @@ struct FRubyJourney : TSharedFromThis<FRubyJourney>
     void TestArrival(int32 Id);
     TSharedRef<SWidget> MakeOverlay();
 };
-

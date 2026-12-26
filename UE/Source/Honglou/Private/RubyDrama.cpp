@@ -91,10 +91,10 @@ void FRubyJourney::ChangeScene(bool bJump)
 {
     const auto& B=Tale.Beat();
     StopPose();
-    // Time of day and weather follow the current scene. The visitor can still adjust them.
+    // Preserve a visitor's forecast while the new scene supplies the season and hour.
     Pref.bAmbientClock=false;
     Pref.Hour=B.Hour;Pref.Climate=B.Weather;
-    PC.Air->SetTime(Pref.Hour,Pref.Climate);
+    PC.Air->SetTime(Pref.Hour,Pref.Climate,Pref.WeatherMode,Pref.WeatherTime);
     Clock=0.;
     Pin=B.Site;
     bDirty=true;
@@ -291,4 +291,3 @@ bool FRubyJourney::ScriptKey(FKey Key)
     }
     return false;
 }
-

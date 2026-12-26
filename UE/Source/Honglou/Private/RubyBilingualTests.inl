@@ -36,14 +36,14 @@ void LanguageCheck(FRubyJourney& J,float Dt)
         if(Timer<.4)return;
         Verify(J.Mode==JourneyMode::Front && !V.bEnglish && !T.bEnglish,TEXT("zh-title"));return;
     case 1:
-        Verify(J.Folio.HandleKey(EKeys::L) && V.bEnglish && T.bEnglish && V.bEnglishSpeech &&
+        Verify(J.Folio.HandleKey(EKeys::L) && V.bEnglish && T.bEnglish &&
             V.bEnglishSubs && RubyLex::English() && V.BookLanguage==1,TEXT("en-title"));return;
     case 2:
         J.Shell(Page::Options);Verify(J.Folio.IsOpen(),TEXT("en-options"));return;
     case 3:
         J.Shell(Page::Language);Verify(J.Folio.IsOpen(),TEXT("en-languages"));return;
     case 4:
-        Verify(J.Folio.HandleKey(EKeys::L) && !V.bEnglish && !V.bEnglishSpeech && !V.bEnglishSubs && !V.BookLanguage,TEXT("zh-languages"));return;
+        Verify(J.Folio.HandleKey(EKeys::L) && !V.bEnglish && !V.bEnglishSubs && !V.BookLanguage,TEXT("zh-languages"));return;
     case 5:
         if(!J.Folio.HandleKey(EKeys::L)){Finish(J,false,TEXT("L not received"));return;}
         J.Shell(Page::Help);Verify(V.bEnglish && J.Folio.IsOpen(),TEXT("en-controls"));return;
@@ -56,8 +56,15 @@ void LanguageCheck(FRubyJourney& J,float Dt)
         Verify(J.DramaUI() && T.Select==1,TEXT("en-cast"));return;
     case 9:
         if(!Player.bReady || Player.LastPTS<.6)return;
-        Verify(!Player.bMediaSound && Player.Speech.Num()==1 && Player.Speech[0].Cue.Unit==TEXT("P01") &&
-            Player.Speech[0].bPlayed && T.Players[1].Name==TEXT("Lin Daiyu"),TEXT("en-cast-reel"));return;
+        {
+            const FString Text=T.CastCaption(true);
+            const auto* Film=Player.Player.Get();
+            Verify(Player.bMediaSound && Player.Speech.IsEmpty() && V.bEnglishSubs &&
+                T.Players[1].Name==TEXT("Lin Daiyu") && Text.Contains(TEXT("Grandmother")) &&
+                J.Folio.HandleKey(EKeys::U) && !V.bEnglishSubs && T.CastCaption(false).Contains(TEXT("外祖母")) &&
+                J.Folio.HandleKey(EKeys::U) && V.bEnglishSubs && Film==Player.Player.Get() &&
+                Player.LastPTS>.0 && Player.bMediaSound,TEXT("en-cast-zh-audio"));return;
+        }
     case 10:
         if(!J.Folio.HandleKey(EKeys::L)){Finish(J,false,TEXT("cast key"));return;}
         Verify(!V.bEnglish && Player.bMediaSound && T.Players[1].Name==TEXT("林黛玉"),TEXT("zh-cast"));return;
@@ -131,27 +138,36 @@ void LanguageCheck(FRubyJourney& J,float Dt)
         if(J.FilmClock<1.1 || !Speak() || J.Lyric().IsEmpty())return;
         SamplesSeen=Speak()->GetAvailableAudioByteCount();
         Stamp=J.FilmClock;
-        Verify(!Player.bMediaSound && V.bEnglishSpeech && Player.Speech.Num()==3 && SamplesSeen>0 &&
-               J.FilmWho()==TEXT("Narrator"),TEXT("film-en-en"));return;
+        Verify(!Player.bMediaSound && V.bEnglishSubs && Player.Speech.Num()==3 && SamplesSeen>0 &&
+               J.FilmWho()==TEXT("Narrator"),TEXT("mandarin-en-subs"));return;
     case 29:
         if(J.FilmClock<Stamp+.5)return;
         if(!Speak() || Speak()->GetAvailableAudioByteCount()>=SamplesSeen)
         {Finish(J,false,FString::Printf(TEXT("audio bytes remain %d / %d"),Speak()?Speak()->GetAvailableAudioByteCount():0,SamplesSeen));return;}
         Log(FString::Printf(TEXT("AUDIO\tconsumed=%d\telapsed=%.3f"),SamplesSeen-Speak()->GetAvailableAudioByteCount(),J.FilmClock-Stamp));
         Stamp=J.FilmClock;
-        Verify(BoundFilmKey(J,EKeys::U) && !V.bEnglishSubs && V.bEnglishSpeech && J.FilmWho()!=TEXT("Narrator") &&
-            Player.Speaking==0 && !Player.bMediaSound,TEXT("film-en-zh"));return;
+        {
+            auto* Wave=Speak();
+            const FString English=J.Lyric();
+            Verify(Wave && !English.IsEmpty() && BoundFilmKey(J,EKeys::U) && !V.bEnglishSubs && V.bEnglish &&
+                J.FilmWho()==TEXT("說書人") && !J.Lyric().IsEmpty() && J.Lyric()!=English &&
+                Player.Speaking==0 && !Player.bMediaSound && Speak()==Wave &&
+                J.FilmClock==Stamp,TEXT("mandarin-zh-subs"));return;
+        }
     case 30:
-        Verify(BoundFilmKey(J,EKeys::I) && !V.bEnglishSpeech && !V.bEnglishSubs && J.FilmClock>Stamp &&
-            !Player.bMediaSound && Speak()!=nullptr,TEXT("film-zh-zh"));return;
+        Verify(J.FilmClock>Stamp && !V.bEnglishSubs && V.bEnglish && !Player.bMediaSound &&
+            Speak() && Speak()->GetAvailableAudioByteCount()<SamplesSeen,TEXT("mandarin-continuous"));return;
     case 31:
         if(!BoundFilmKey(J,EKeys::SpaceBar) || !Player.bPaused){Finish(J,false,TEXT("press pause"));return;}
         Stamp=J.FilmClock;
-        Verify(BoundFilmKey(J,EKeys::U) && V.bEnglishSubs && !V.bEnglishSpeech,TEXT("film-zh-en"));return;
+        {
+            auto* Wave=Speak();
+            Verify(Wave && BoundFilmKey(J,EKeys::U) && V.bEnglishSubs && Speak()==Wave &&
+                Player.bPaused && J.FilmWho()==TEXT("Narrator") && J.FilmClock==Stamp,TEXT("paused-en-subs"));return;
+        }
     case 32:
-        if(!BoundFilmKey(J,EKeys::I) || !V.bEnglishSpeech || !Player.bPaused || Player.Speaking>=0)
-        {Finish(J,false,TEXT("voice switch while paused"));return;}
-        Verify(FMath::Abs(Stamp-J.FilmClock)<.15 && BoundFilmKey(J,EKeys::SpaceBar) && !Player.bPaused,TEXT("film-return"));return;
+        Verify(FMath::Abs(Stamp-J.FilmClock)<.15 && Player.bPaused && BoundFilmKey(J,EKeys::SpaceBar) &&
+            !Player.bPaused && !Player.bMediaSound,TEXT("film-return"));return;
     case 33:
         if(J.FilmClock<=Stamp+.45)return;
         Verify(!Player.bMediaSound && Speak() && J.FilmClock>Stamp+.4 && BoundFilmKey(J,EKeys::Enter) &&
@@ -159,7 +175,7 @@ void LanguageCheck(FRubyJourney& J,float Dt)
     case 34:{
         FRubyCabinet Read;
         if(!Read.Open(J.Cabinet.Folder) || !Read.Settings.bEnglish || !Read.Settings.bEnglishSubs ||
-           !Read.Settings.bEnglishSpeech || !Read.Settings.bAssistCamera || !Read.Settings.bFirstPerson || Read.Settings.BookLanguage!=2)
+           !Read.Settings.bAssistCamera || !Read.Settings.bFirstPerson || Read.Settings.BookLanguage!=2)
         {Finish(J,false,TEXT("preferences after reopening"));return;}
         if(!J.Save(3) || !J.Folio.HandleKey(EKeys::L) || !J.Load(3) || T.Beat().Key!=OpeningKey || T.Phase!=1)
         {Finish(J,false,TEXT("cross-language save"));return;}
@@ -179,8 +195,7 @@ void LanguageCheck(FRubyJourney& J,float Dt)
         Verify(BoundFilmKey(J,EKeys::V) && !V.bFirstPerson && J.Mode==JourneyMode::Walk &&
                Player.bVisible && T.Beat().Key==OpeningKey && T.Phase==1,TEXT("zh-third-after-film"));return;
     default:
-        Finish(J,true,TEXT("language / index / intro / search / parallel reader / V camera before and after film / story M / save / four audio and subtitle combinations / live audio consumption / pause and resume"));
+        Finish(J,true,TEXT("language / index / intro / search / parallel reader / V camera before and after film / story M / save / Mandarin voice / ZH and EN captions / no audio restart / live audio consumption / pause and resume"));
         return;
     }
 }
-

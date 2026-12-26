@@ -1,6 +1,7 @@
 #pragma once
 
 #include "RubySeason.h"
+#include "RubyWeather.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Components/SceneComponent.h"
@@ -92,6 +93,10 @@ struct FRubySeasonRuntime
     float IndoorMix=0, OutdoorEV=0;
     bool bInitialized=false, bComplete=true, bView=false, bIndoor=false, bMenu=false, bMuted=false;
     int32 Hour=1, Season=0, Quality=1, OldKey=-1;
+    int32 Mode=RubyWeather::Follow, Precip=0, OldPrecip=-1;
+    RubyWeather::FLayer SkyNow, SkyFrom, SkyGoal;
+    float SkyBlend=1.f, SkyWait=0.f;
+    bool bSkyDirty=false, bRecapture=false;
     FVector Eye=FVector::ZeroVector, PrevEye=FVector(1.e6);
     double Time=0.;
     float Dusk=0, Rain=0, Snow=0, Autumn=0, Exposure=1;

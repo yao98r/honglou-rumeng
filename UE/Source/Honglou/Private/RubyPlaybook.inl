@@ -8,11 +8,11 @@ static FString Single(FString T)
     T.ReplaceInline(TEXT("\n"),TEXT("　"));
     return T;
 }
-void Lines(FBoxArea R,const FString& Text,int32 MaxSize,int32 MaxLines,FLinearColor Color)
+void Lines(FBoxArea R,const FString& Text,int32 MaxSize,int32 MaxLines,FLinearColor Color,bool bCaption=false)
 {
-    const FString Phrase=Single(RubyLex::Text(Text));
+    const FString Phrase=Single(bCaption?Text:RubyLex::Text(Text));
     if(Phrase.IsEmpty()) return;
-    if(RubyLex::English())
+    if(bCaption?S.Cabinet->Settings.bEnglishSubs:RubyLex::English())
     {
         int32 Points=MaxSize;
         TArray<FString> Parts;
@@ -114,8 +114,10 @@ void Selection(FRubyTale& D)
     Left({X+255.,Y+386,182,44},A.Byname,20,Red,true);
     P.Text({R.Right()-236.,Y+387,192,40},A.Token,16,Muted,false,EJustify::Right);
     const int32 First=D.Beats[D.Tracks[D.Select][0]].Ch;
-    Left({X,Y+441,W,36},(RubyLex::English()?FString::Printf(TEXT("Chapter %d onward · %d scenes"),First,D.Tracks[D.Select].Num()):FString::Printf(TEXT("自第 %d 回起　·　可親歷 %d 場"),First,D.Tracks[D.Select].Num())),17,Muted);
-    Lines({X,Y+491,W,144.},A.Invitation,21,4,Ink);
+    Left({X,Y+441,W-224.,36},(RubyLex::English()?FString::Printf(TEXT("Chapter %d onward · %d scenes"),First,D.Tracks[D.Select].Num()):FString::Printf(TEXT("自第 %d 回起　·　可親歷 %d 場"),First,D.Tracks[D.Select].Num())),17,Muted);
+    const bool EnglishCaption=S.Cabinet->Settings.bEnglishSubs;
+    Left({X+W-222.,Y+441.,222.,36.},EnglishCaption?TEXT("U  ·  English"):TEXT("U  ·  繁體中文"),16,Muted);
+    Lines({X,Y+491,W,144.},D.CastCaption(EnglishCaption),21,4,Ink,true);
     const auto& H=D.Recent[D.Select];
     P.Rule(X,Y+650,W,Brass);
     Left({X,Y+668,W,39.},H.Slot>=0?H.Name:FString(TEXT("只走此人在場的段落，另有存卷。")),17,Muted);
@@ -330,4 +332,3 @@ void Drama()
         case ES::End:LastPage(D);break;
     }
 }
-

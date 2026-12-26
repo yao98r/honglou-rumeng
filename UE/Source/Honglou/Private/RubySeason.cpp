@@ -97,15 +97,35 @@ void ARubySeason::SetWindow(int32 JsonIndex, float OpenFraction)
         State->Panes[JsonIndex].Open=FMath::Clamp(OpenFraction,0.f,1.f);
 }
 
-void ARubySeason::SetTime(int32 Hour, int32 Weather)
+void ARubySeason::SetTime(int32 Hour, int32 Climate, int32 Mode, double Passage)
 {
     if (!State) return;
+    auto& S=*State;
     Hour=FMath::Clamp(Hour,0,3);
-    Weather=FMath::Clamp(Weather,0,4);
-    if (Hour==State->Hour && Weather==State->Season) return;
-    State->Hour=Hour;
-    State->Season=Weather;
-    ApplyTime();
+    Climate=FMath::Clamp(Climate,0,4);
+    Mode=FMath::Clamp(Mode,0,int32(RubyWeather::Variable));
+    const auto NewSky=RubyWeather::Sample(Climate,Mode,Passage);
+    const bool bChanged=Mode!=S.Mode || Climate!=S.Season;
+    const bool bHour=Hour!=S.Hour;
+    if (!bChanged && !bHour && NewSky==S.SkyGoal) return;
+    S.Hour=Hour;
+    S.Season=Climate;
+    S.Mode=Mode;
+    S.SkyGoal=NewSky;
+    // Cross-fade a manual selection from the current mixture, even on rapid clicks.
+    // The opening menu, scripted camera cuts and unmodified legacy shots start settled.
+    if (bChanged)
+    {
+        S.SkyFrom=S.SkyNow;
+        S.SkyBlend=(S.OldKey<0 || S.SkyNow==NewSky || Mode==RubyWeather::Follow) ? 1.f : 0.f;
+    }
+    if (S.SkyBlend>=1.f) S.SkyNow=NewSky;
+    if (bHour || bChanged)
+    {
+        S.SkyWait=0.f;
+        ApplyTime(bHour || S.SkyBlend>=1.f);
+    }
+    else S.bSkyDirty=true;
 }
 
 void ARubySeason::SetQuality(int32 Level)
@@ -130,6 +150,18 @@ void ARubySeason::Tick(float DeltaSeconds)
     }
     const float Dt=FMath::Clamp(DeltaSeconds,0.f,1.f);
     S.Time+=Dt;
+    S.SkyWait-=Dt;
+    if (S.SkyBlend<1.f || S.bSkyDirty || S.bRecapture)
+    {
+        S.SkyBlend=FMath::Min(1.f,S.SkyBlend+Dt/2.8f);
+        if (S.SkyWait<=0.f)
+        {
+            S.SkyWait=.075f;
+            S.SkyNow=RubyWeather::Mix(S.SkyFrom,S.SkyGoal,RubyWeather::Ease(S.SkyBlend));
+            ApplyTime(S.SkyBlend>=1.f && !S.bSkyDirty);
+            S.bSkyDirty=false;
+        }
+    }
     TickLights(Dt);
     TickWildlife(Dt);
     TickMeadow();
@@ -253,7 +285,7 @@ void ARubySeason::SetupLights(const FJsonObject& Garden)
         Retain(nullptr,TEXT("garden.fires/windows/sashes"));
 }
 
-void ARubySeason::ApplyTime()
+void ARubySeason::ApplyTime(bool bCapture)
 {
     FRubySeasonRuntime& S=*State;
     const int32 H=S.Hour, Q=S.Quality;
@@ -274,36 +306,48 @@ void ARubySeason::ApplyTime()
     static const float Peaks[][2]={{.224121094f,.600219727f},{.531738281f,.595092773f},{.212402344f,.600219727f},
                                      {.674316406f,.60144043f},{.256347656f,.58190918f},{.082519531f,.616821289f}};
     S.Dusk=Dusks[H];
-    S.Rain=S.Season==4 ? 1.f : 0.f;
-    S.Snow=S.Season==3 ? 1.f : 0.f;
+    const auto& V=S.SkyNow;
+    S.Rain=V.Rainfall;
+    S.Snow=V.Snowfall;
+    S.Precip=RubyWeather::Particle(S.Season,V);
+    const float GreyMix=FMath::Clamp(V.Cover*.94f+V.Veil*.12f,0.f,1.f);
     S.Autumn=S.Season==2 ? 1.f : 0.f;
     const FLinearColor Grey=RubyAir::HexColor(H==3 ? TEXT("34415a") : TEXT("b4c2c7"));
-    const FLinearColor Horizon=FMath::Lerp(RubyAir::HexColor(Low[H]),Grey,S.Rain*.74f);
-    const FLinearColor Zenith=FMath::Lerp(RubyAir::HexColor(High[H]),Grey,S.Rain*.73f);
-    const FLinearColor Cloud=FMath::Lerp(FMath::Lerp(Horizon,FLinearColor::White,H==3 ? 0.f : .55f),Grey,S.Rain);
+    const FLinearColor Horizon=FMath::Lerp(RubyAir::HexColor(Low[H]),Grey,GreyMix*.88f);
+    const FLinearColor Zenith=FMath::Lerp(RubyAir::HexColor(High[H]),Grey,GreyMix*.86f);
+    const FLinearColor Cloud=FMath::Lerp(FMath::Lerp(Horizon,FLinearColor::White,H==3 ? 0.f : .55f),Grey,GreyMix);
     const FVector Dir=RubyAir::ToCm(SunDirs[H]).GetSafeNormal();
-    const int32 K=S.Season==4 ? 4 : (S.Season==3 && H!=3 ? 5 : H);
-    const FLinearColor SunTint=RubyAir::HexColor((K==4 && H==3) ? TEXT("384669") : Tint[K]);
+    const int32 K=H;
+    constexpr int32 CloudIndex=4;
+    const FLinearColor SunTint=RubyAir::HexColor(Tint[K]);
     if (S.SkyMat)
     {
         if (S.Hemispheres[K]) S.SkyMat->SetTextureParameterValue(TEXT("SkyPage"),S.Hemispheres[K]);
+        if (S.Hemispheres[CloudIndex]) S.SkyMat->SetTextureParameterValue(TEXT("CloudPage"),S.Hemispheres[CloudIndex]);
+        if (S.Hemispheres[5]) S.SkyMat->SetTextureParameterValue(TEXT("SnowPage"),S.Hemispheres[5]);
+        S.SkyMat->SetScalarParameterValue(TEXT("SnowCloud"),V.Snowfall);
+        S.SkyMat->SetScalarParameterValue(TEXT("Overcast"),V.Cover);
+        S.SkyMat->SetScalarParameterValue(TEXT("Veil"),V.Veil);
+        S.SkyMat->SetVectorParameterValue(TEXT("CloudSettings"),FLinearColor(Peaks[CloudIndex][0],
+            Peaks[CloudIndex][1],EV[CloudIndex]*(H==3 ? .091f : (H==1 ? 1.f : .78f))));
         S.SkyMat->SetVectorParameterValue(TEXT("Horizon"),Horizon);
         S.SkyMat->SetVectorParameterValue(TEXT("CloudTint"),Cloud);
         S.SkyMat->SetVectorParameterValue(TEXT("SolarTint"),SunTint);
         S.SkyMat->SetVectorParameterValue(TEXT("SunVector"),RubyAir::Vec(Dir));
         S.SkyMat->SetVectorParameterValue(TEXT("SkySettings"),FLinearColor(Peaks[K][0],Peaks[K][1],EV[K]));
         S.SkyMat->SetScalarParameterValue(TEXT("Drift"),(K==1 || K>=4) ? .026f : 0.f);
-        S.SkyMat->SetScalarParameterValue(TEXT("Disc"),K<4 ? 1.f-.83f*S.Dusk : 0.f);
+        S.SkyMat->SetScalarParameterValue(TEXT("Disc"),(1.f-.83f*S.Dusk)*FMath::Max(0.f,1.f-1.31f*GreyMix));
     }
     if (S.Climate)
     {
         if (auto* M=GetWorld()->GetParameterCollectionInstance(S.Climate))
         {
             M->SetScalarParameterValue(TEXT("Dusk"),S.Dusk);
-            M->SetScalarParameterValue(TEXT("Rain"),S.Rain);
-            M->SetScalarParameterValue(TEXT("Snow"),S.Snow);
+            M->SetScalarParameterValue(TEXT("Rain"),V.Wet);
+            M->SetScalarParameterValue(TEXT("Rainfall"),V.Rainfall);
+            M->SetScalarParameterValue(TEXT("Snow"),V.Frost);
             M->SetScalarParameterValue(TEXT("Autumn"),S.Autumn);
-            M->SetScalarParameterValue(TEXT("Weather"),float(S.Season));
+            M->SetScalarParameterValue(TEXT("Weather"),float(RubyWeather::Season(S.Season)));
             M->SetVectorParameterValue(TEXT("SunDir"),RubyAir::Vec(Dir));
             M->SetVectorParameterValue(TEXT("SkyTone"),FMath::Lerp(Horizon,Zenith,.71f));
         }
@@ -313,23 +357,24 @@ void ARubySeason::ApplyTime()
     S.Sun->SetWorldRotation((-Dir).Rotation());
     S.Sun->SetDynamicShadowCascades(Q==0 ? 2 : 4);
     S.Sun->SetDynamicShadowDistanceMovableLight(Shadow[Q]*100.f);
-    S.Sun->SetLightSourceAngle(Angle[Q]);
-    S.Sun->SetLightColor(FMath::Lerp(RubyAir::HexColor(Warm[H]),RubyAir::HexColor(TEXT("c7d5e4")),S.Rain*.63f));
-    S.Sun->SetIntensity(UE_PI*SunPower[H]*(1.f-.841f*S.Rain-.44f*S.Snow));
-    S.Sky->SetLightColor(FMath::Lerp(RubyAir::HexColor(Light[H]),Grey,S.Rain*.45f));
+    S.Sun->SetLightSourceAngle(Angle[Q]+GreyMix*2.4f);
+    S.Sun->SetLightColor(FMath::Lerp(RubyAir::HexColor(Warm[H]),RubyAir::HexColor(TEXT("c7d5e4")),GreyMix*.72f));
+    S.Sun->SetIntensity(UE_PI*SunPower[H]*(1.f-.86f*GreyMix+.22f*S.Snow));
+    S.Sky->SetLightColor(FMath::Lerp(RubyAir::HexColor(Light[H]),Grey,GreyMix*.45f));
     // The night dome has a lower measured radiance, so compensate when sampling it for fill.
     // The courtyard floor returns a diffuse warm bounce even below a deep roof.
     const float Bounce=(H==3?.022f:.162f)*(1.f-.49f*S.Rain+.34f*S.Snow);
     S.Sky->SetLowerHemisphereColor(FLinearColor(Bounce*1.15f,Bounce,Bounce*.82f));
-    S.Sky->SetIntensity((H==3 ? 5.3f : 2.48f)*(Fill[H]+S.Rain*.136f+S.Snow*.067f));
-    S.Sky->RecaptureSky();
-    const float Reach=End[H]*(1.f-.30f*S.Rain-.13f*S.Snow)*Gain[Q];
+    S.Sky->SetIntensity((H==3 ? 5.3f : 2.48f)*(Fill[H]+GreyMix*.136f+S.Snow*.041f));
+    if (bCapture) S.Sky->RecaptureSky();
+    S.bRecapture=!bCapture;
+    const float Reach=End[H]*(1.f-.25f*S.Rain-.10f*S.Snow)*Gain[Q]/(1.f+2.86f*V.Veil);
     S.Haze->SetFogDensity(5.5f/Reach);
-    S.Haze->SetFogMaxOpacity(.88f);
+    S.Haze->SetFogMaxOpacity(.88f+.111f*V.Veil);
     S.Haze->SetFogInscatteringColor(FMath::Lerp(Horizon,Zenith,.29f)*HazePower[H]);
     S.Haze->SetVolumetricFog(Q>=2);
     S.Haze->SetVolumetricFogAlbedo(Horizon.ToFColor(true));
-    S.Haze->SetVolumetricFogExtinctionScale(220.f*(Mist[H]+S.Rain*.00193f+S.Snow*.00132f));
+    S.Haze->SetVolumetricFogExtinctionScale(220.f*(Mist[H]+S.Rain*.0012f+S.Snow*.0011f+V.Veil*.0053f));
     // The dawn and dusk captures are already warm. White balance is deliberately
     // restrained to prevent paper windows and flame-lit silk from turning orange.
     static const float Kelvin[]={6450.f,6500.f,6250.f,6720.f};
@@ -340,7 +385,7 @@ void ARubySeason::ApplyTime()
     S.Post->Settings.AmbientOcclusionIntensity=Q>0 ? .85f : 0.f;
     S.WindowTone=FMath::Lerp(RubyAir::HexColor(Warm[H]),RubyAir::HexColor(Light[H]),.45f+S.Rain*.48f);
     S.Exposure=WindowEV[H]*(1.f-S.Rain*.35f);
-    S.SoundWait=S.LightWait=0;
+    if (bCapture) S.SoundWait=S.LightWait=0;
 }
 
 void ARubySeason::TickLights(float Dt)

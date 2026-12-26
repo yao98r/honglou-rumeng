@@ -1,4 +1,5 @@
 #include "RubyJourney.h"
+#include "RubyWeather.h"
 #include "RubyLanguage.h"
 #include "RubyCompany.h"
 #include "HonglouGameMode.h"
@@ -75,6 +76,9 @@ void FRubyJourney::Begin()
              FParse::Value(FCommandLine::Get(),TEXT("-UserDir="),PrivateProfile) && !PrivateProfile.IsEmpty();
 #endif
     Cabinet.Open(bTesting?FPaths::ProjectSavedDir()/TEXT("RubyTests/Isolated"):FString());
+    // Optional shortcut for a walk at eye height. Existing saves remain untouched.
+    if (!bTesting && FParse::Param(FCommandLine::Get(),TEXT("FirstPerson")))
+        Pref.bFirstPerson=true;
     if (bTesting)
     {
         Pref=FRubyPreferences{};
@@ -88,7 +92,7 @@ void FRubyJourney::Begin()
     }
     if(bTesting && FParse::Param(FCommandLine::Get(),TEXT("RubyEnglish")))
     {
-        Pref.bEnglish=Pref.bEnglishSpeech=Pref.bEnglishSubs=true;
+        Pref.bEnglish=Pref.bEnglishSubs=true;
         Pref.BookLanguage=1;
     }
     bFirstRun=Cabinet.bFirst;
@@ -187,10 +191,11 @@ void FRubyJourney::Connect()
     Atlas.StartWalk=[this](int32 I,FPoint P,bool Auto){return Target(I,P,Auto);};
     Atlas.ClearRoute=[this](){Nav.Clear();TourName.Reset();bDirty=true;};
     Atlas.Visited=[this](int32 I){return Know(I);};
-    Atlas.Teleport=[this](int32 I){return Travel(I);};
+    Atlas.CanTeleport=[this](int32 I,FPoint P){return CanTravel(I,P);};
+    Atlas.Teleport=[this](int32 I,FPoint P){return Travel(I,P);};
     Atlas.GetPin=[this](){return Pin;};
     Atlas.SetPin=[this](int32 I){Pin=I;bDirty=true;};
-    Atlas.GetRoute=[this](){return Nav.Trail();};
+    Atlas.GetRoute=[this](){return Nav.HasRoute()?Nav.Trail():FRubyAtlas::FTrace{};};
     Atlas.GetGoal=[this](){return Nav.HasRoute()?Nav.Target().Id:INDEX_NONE;};
     Atlas.DoorOpen=[this](int32 I){return PC.Doors->IsOpen(I);};
     Atlas.OnClosed=[this](){PanelClosed();};
@@ -229,16 +234,11 @@ void FRubyJourney::SetLanguage(bool bAll)
     if(bAll)
     {
         Pref.bEnglish=!Pref.bEnglish;
-        Pref.bEnglishSpeech=Pref.bEnglishSubs=Pref.bEnglish;
+        Pref.bEnglishSubs=Pref.bEnglish;
         if(Pref.BookLanguage!=2)Pref.BookLanguage=Pref.bEnglish?1:0;
     }
     RubyLex::SetEnglish(Pref.bEnglish);
     Tale.Language(Pref.bEnglish);
-    if(bLastSpeech!=Pref.bEnglishSpeech)
-    {
-        if(Company && !Company->Current.IsEmpty())Company->ChangeVoice();
-        bLastSpeech=Pref.bEnglishSpeech;
-    }
     if(bAll)
     {
         Cabinet.SaveSettings();
@@ -255,7 +255,7 @@ void FRubyJourney::Apply(bool bInit)
     PC.Air->ConfigureSound(float(Pref.Master),float(Pref.Music),float(Pref.Ambient),float(Pref.FX));
     if (bStarted)
     {
-        PC.Air->SetTime(Pref.Hour,Pref.Climate);
+        PC.Air->SetTime(Pref.Hour,Pref.Climate,Pref.WeatherMode,Pref.WeatherTime);
         Desired=Pref.Fov;
         SetLens(Desired);
         View(0.f);
@@ -506,28 +506,44 @@ void FRubyJourney::Resume(bool bPhoto)
     if(Company)Company->Walk(0.f);
 }
 
-bool FRubyJourney::Travel(int32 I)
+bool FRubyJourney::CanTravel(int32 I,FPoint P) const
 {
-    if (!bStarted || !Know(I) || !Sites[I].bFast) return false;
-    const auto G=Goal(I);
+    if (!bStarted || bShutdown || Mode!=EMode::Atlas || !IsValid(PC.Doors) || !Nav.Walkable(P)) return false;
+    // A registered destination must match its surveyed point, including floor.
+    // Refresh opens a door when a registered entrance sits on its threshold.
+    if (I!=INDEX_NONE) return Sites.IsValidIndex(I) && Sites[I].Point==P && std::isfinite(Sites[I].Yaw);
+    // A free pick must already be clear of both shut and swinging door panels.
+    return PC.Doors->Blocking(P)<0 && !PC.Doors->PanelBetween(P,P,.19);
+}
+
+bool FRubyJourney::Travel(int32 I,FPoint P)
+{
+    if (!CanTravel(I,P)) return false;
+    const double Yaw=I==INDEX_NONE?Nav.State().Yaw:Sites[I].Yaw;
     PC.Doors->Stand(Nav);
-    if (!Nav.Reset(G.At,G.Yaw,-.022)) return false;
+    // Reset clears the old itinerary and motion while retaining walked km.
+    if (!Nav.Reset(P,Yaw,-.022)) return false;
     TourName.Reset();
+    bDirty=true;
+    BannerTime=0.;
+    ChaseCm=-1.;ShoulderCm=0.;
+    if (Company) Company->Show(false);
     PC.Doors->Refresh(Nav);
     Scan(true);
+    if (I!=INDEX_NONE) Visit(I);
     View(0.f);
     // Atlas removes itself as soon as this callback succeeds.
     Mode=EMode::Loading;
     Pending=EMode::Walk;
     Waiting=0.;
     bWaitSave=true;
-    if(Tale.Active() && !Tale.Phase)
+    if(Tale.Active())
     {
         Approach();
-        if(!Tale.bNear)Nav.SetGoal(Goal(Tale.Beat().Site),false);
+        if(!Tale.Phase && !Tale.bNear)Nav.SetGoal(Goal(Tale.Beat().Site),false);
     }
     Cue(TEXT("bell"));
-    Message(TEXT("抵達　")+Label(I));
+    Message(RubyLex::English()?TEXT("Arrived at ")+RubyLex::Text(Label(I)):TEXT("抵達　")+Label(I));
     return true;
 }
 bool FRubyJourney::Target(int32 I,FPoint P,bool bAuto)
@@ -595,6 +611,8 @@ bool FRubyJourney::Save(int32 Slot,bool bTell)
     E.Visited.Sort();
     E.Hour=Pref.Hour;
     E.Climate=Pref.Climate;
+    E.WeatherMode=Pref.WeatherMode;
+    E.WeatherTime=Pref.WeatherTime;
     E.bGuide=Pref.bGuide;
     E.bAmbientClock=Pref.bAmbientClock;
     if (Nav.HasRoute())
@@ -656,6 +674,8 @@ bool FRubyJourney::Load(int32 Slot)
     if (!bRepair) PC.Doors->RestoreSeat(E.Seat,Nav);
     Pref.Hour=E.Hour;
     Pref.Climate=E.Climate;
+    Pref.WeatherMode=E.WeatherMode;
+    Pref.WeatherTime=E.WeatherTime;
     Pref.bGuide=E.bGuide;
     Pref.bAmbientClock=E.bAmbientClock;
     Pref.Clamp();
@@ -784,7 +804,6 @@ void FRubyJourney::Press(FKey K)
     if (Mode==EMode::Film)
     {
         if(K==EKeys::U){Pref.bEnglishSubs=!Pref.bEnglishSubs;Cabinet.SaveSettings();return;}
-        if(K==EKeys::I){Pref.bEnglishSpeech=!Pref.bEnglishSpeech;SetLanguage(false);Cabinet.SaveSettings();return;}
         if(K==EKeys::Escape || K==EKeys::Enter)EndFilm();
         else if(Company && (K==EKeys::SpaceBar || K==EKeys::LeftMouseButton))Company->Pause();
         else if(K==EKeys::R && Company){if(!PlayRoll(false))EndFilm();}
@@ -799,7 +818,7 @@ void FRubyJourney::Press(FKey K)
     const bool bCameraKey=Mode==EMode::Walk && (K==EKeys::C || K==EKeys::MiddleMouseButton || K==EKeys::Home || K==EKeys::X || K==EKeys::V);
     // Protect the first pointer release when leaving a menu. A keyboard
     // shortcut to another page is intentional, even on the same frame.
-    const bool bPageKey=Mode==EMode::Walk && (K==EKeys::J || K==EKeys::M || K==EKeys::T || K==EKeys::F1);
+    const bool bPageKey=Mode==EMode::Walk && (K==EKeys::J || K==EKeys::M || K==EKeys::T || K==EKeys::Y || K==EKeys::F1);
     if (BlockInput>.12 && !bCameraKey && !bPageKey) return;
     if (K==EKeys::MouseScrollUp || K==EKeys::MouseScrollDown)
     {
@@ -844,6 +863,7 @@ void FRubyJourney::Press(FKey K)
     else if (K==EKeys::M) Map();
     else if (K==EKeys::J) Book(Here);
     else if (K==EKeys::T) Shell(EPage::Options);
+    else if (K==EKeys::Y) Shell(EPage::Weather);
     else if (K==EKeys::P) Resume(true);
     else if (K==EKeys::F1) Shell(EPage::Help);
     else if (K==EKeys::F3) bStats=!bStats;
@@ -953,6 +973,12 @@ void FRubyJourney::Wander(float Dt)
         if (!Nav.HasRoute()) TourName.Reset();
     }
     View(Dt);
+    // Count only time spent walking. The book, map, camera and films hold the forecast.
+    if (Mode==EMode::Walk && Pref.WeatherMode==RubyWeather::Variable)
+    {
+        Pref.WeatherTime=RubyWeather::Wrap(Pref.WeatherTime+Dt);
+        PC.Air->SetTime(Pref.Hour,Pref.Climate,Pref.WeatherMode,Pref.WeatherTime);
+    }
     if (bTesting) return;
     IdleSave+=Dt;
     if (!bNoAuto && (IdleSave>75. || (bDirty && IdleSave>12.))) Save(0);
@@ -963,7 +989,7 @@ void FRubyJourney::Wander(float Dt)
         {
             Clock-=324.;
             Pref.Hour=(Pref.Hour+1)%4;
-            PC.Air->SetTime(Pref.Hour,Pref.Climate);
+            PC.Air->SetTime(Pref.Hour,Pref.Climate,Pref.WeatherMode,Pref.WeatherTime);
             Message(RubyPlayer::Hours[Pref.Hour]);
             bDirty=true;
         }

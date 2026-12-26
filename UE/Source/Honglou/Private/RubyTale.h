@@ -54,6 +54,11 @@ struct FRubyTale
     bool bEnglish=false;
     bool LoadEnglish(const TSharedPtr<FJsonObject>& Doc);
     void Language(bool bWanted);
+    const FString& CastCaption(bool bEnglishSubs) const
+    {
+        const auto& Cast=(bEnglishSubs!=bEnglish && OtherPlayers.IsValidIndex(Select))?OtherPlayers:Players;
+        return Cast[Select].Invitation;
+    }
     const FBeat& Original(int32 I) const {return bEnglish?OtherBeats[I]:Beats[I];}
     TArray<FPart> Chapters;
     TArray<FBeat> Beats;
@@ -91,4 +96,3 @@ struct FRubyTale
     bool Restore(const FRubyEntry& E,bool bApply);
     void RestoreShot();
 };
-

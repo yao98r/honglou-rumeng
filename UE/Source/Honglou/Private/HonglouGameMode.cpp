@@ -48,9 +48,9 @@ void AHonglouController::SetupInputComponent()
     Super::SetupInputComponent();
     if (!InputComponent) return;
     const FKey Keys[]={
-        EKeys::Escape,EKeys::M,EKeys::E,EKeys::F,EKeys::H,EKeys::G,EKeys::J,EKeys::T,
+        EKeys::Escape,EKeys::M,EKeys::E,EKeys::F,EKeys::H,EKeys::G,EKeys::J,EKeys::T,EKeys::Y,
         EKeys::Enter,EKeys::F1,EKeys::F3,EKeys::F5,EKeys::F6,EKeys::F9,EKeys::F11,EKeys::F12,
-        EKeys::P,EKeys::K,EKeys::V,EKeys::R,EKeys::C,EKeys::X,EKeys::L,EKeys::U,EKeys::I,EKeys::Home,EKeys::MiddleMouseButton,EKeys::SpaceBar,EKeys::LeftMouseButton,EKeys::MouseScrollUp,EKeys::MouseScrollDown
+        EKeys::P,EKeys::K,EKeys::V,EKeys::R,EKeys::C,EKeys::X,EKeys::L,EKeys::U,EKeys::Home,EKeys::MiddleMouseButton,EKeys::SpaceBar,EKeys::LeftMouseButton,EKeys::MouseScrollUp,EKeys::MouseScrollDown
     };
     for (const FKey& K:Keys)
     {
