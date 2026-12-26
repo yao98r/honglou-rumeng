@@ -3,6 +3,37 @@
 **陳耀川（CHEN YAO CHUAN）　｜　星海奧拓 StarSea　｜　天河菁英超級聯盟**  
 [遊戲企劃](ROADMAP.md)　·　[開發手記](NOTES.md)　·　[現行引用規則](LICENSE.md)　·　[English](#english)
 
+<a id="v8-zh"></a>
+## 2026 年 12 月 27 日　純遊園版 v8，從沁芳亭走進一場雨
+
+**[下載 Windows 64 位元純遊園版 v8](https://github.com/yao98r/honglou-rumeng/releases/tag/free-roam-v8)**　·　繁體中文與 English 共用一份離線遊戲
+
+站在沁芳亭邊，按 **Y** 選 **5 細雨**，再按 **Y** 收起選單。想換個地方聽雨，按 **M** 搜尋「瀟湘館」，選好後按 **T**。如果想知道兩地中間隔了幾道門，選 **Enter** 看步行指引，或用 **F** 慢慢走過去。
+
+### 這一版的改動
+
+- **四時風物**　按 **Y** 後用 **1–8** 選隨景、晴朗、陰天、薄霧、細雨、大雨、飛雪或自然變化。自然變化每隔 90 秒遊園時間推進一次。選單、輿圖、書冊與留景會暫停計時。雨停後地面逐漸乾，雪停後積霜逐漸退。
+- **輿圖直達**　1,292 個場址加上 2,056 筆房間索引，共 3,348 個去處，初訪就可傳送。按 **Tab** 換層，點選地名或房間。按住 **Shift** 點圖可自選安全落腳處。點「直接傳送」或按 **T**，到訪紀錄會保留，步行里程維持原值。輸入搜尋詞時，字母 **T** 可以照常打。離開輿圖，行走時的 **T** 仍是設定。
+- **第一人稱遊園**　行走時按 **V** 切換視角。按 **Esc** 也能選「第一人稱遊園」或「切回第三人稱」。暫停時按 **V** 會切換並直接回園。正常啟動沿用上次視角，執行 `Honglou.exe -FirstPerson` 可直接以第一人稱入園。
+- **語言與閱讀**　**L** 切換繁中、英文介面。**J** 翻書，閱讀原著時按 **B** 輪換中文、英文和逐段對讀。英文試譯仍在校讀。
+
+### v8 實測
+
+- 把 11 個分卷解到空資料夾，逐一比對 59 個檔案的 SHA-256。解壓結果和 Windows 實測包一致。
+- 遊戲實測走完 70 個步驟，包含第一人稱、室內轉彎、輿圖、存讀與雙語對讀。進門與貼牆路線另錄第一人稱 609 幀和第三人稱 630 幀，這條路線的檢查沒有發現鏡頭被牆擋住。
+- 遊戲內實測第一次進房、去樓上、自由選點與傳送後繼續走。另以程式跑過 3,348 個目的地的 140,616 次落腳測試。
+- 同一處固定視角下比較六種天氣，測了雨雪進屋、離開選單後時間接續與舊存檔。地面和牆面的石紋、木紋、積水與霜色也做了調整。
+
+這些紀錄只涵蓋測過的路線、場景和電腦。若還有穿牆或卡住的地方，請附上地名、樓層、視角和走法，方便重走一次。
+
+### 另行製作的劇情版
+
+人物和故事影片仍在本機製作，尚未發布。旁白與對白採中文原聲，影片中按 **U** 切換繁中與英文字幕。英文配音計畫已取消。純遊園下載不含劇情影片、旁白或人物對白。
+
+下方保留各次更新當時的原文。舊紀錄中的雙語配音試驗、開放範圍與下一步計畫，請按當時的日期閱讀。今天的授權範圍見 [MIT 原文](LICENSE.md)和[其他作品的使用方式](RIGHTS.md)。
+
+---
+
 ## 2026 年 12 月 24 日　遊園 v7，走過門檻時看得見前路
 
 進園按 **V**，就能用自己的眼睛看那塊「大觀園」的匾。再按一次，朦朧背影會回來。過門時，第三人稱鏡頭會避開門扇和門框。想看清房裡的陳設，按 **C** 回正。按 **X** 可以關閉或恢復自動跟隨。
@@ -66,6 +97,37 @@
 3. 同一段話在原著、劇本、字幕和配音裡怎麼對齊。遇到不能直譯的稱呼，會記錄取捨。
 
 <a id="english"></a>
+<a id="v8-en"></a>
+## 27 December 2026 · Free Roam v8 · Rain by the pavilion
+
+**[Download Free Roam v8 for 64-bit Windows](https://github.com/yao98r/honglou-rumeng/releases/tag/free-roam-v8)** · One offline game in Traditional Chinese and English
+
+Stand by Fragrant Infusion Pavilion, press **Y**, choose **5** for drizzle, then press **Y** again to return. To hear the rain at Bamboo Lodge, press **M**, search for the lodge, select it and press **T**. To find out how many gates lie between the two, press **Enter** for directions or **F** to follow the route.
+
+### What changed
+
+- **Weather** opens with **Y**. Keys **1–8** select Seasonal, Clear, Overcast, Mist, Drizzle, Rain, Snow and Dynamic. The dynamic forecast advances every 90 seconds of exploration. Menus, the map, the book and photo mode pause the clock. The paths gradually dry after rain and frost recedes after snow.
+- **Map travel** works on a first visit to any of the 1,292 places and 2,056 room entries, a total of 3,348 destinations. Use **Tab** to change floors. Select a place or room, or **Shift-click** a safe spot. Click **Travel** or press **T**. Your visit is recorded and your walking distance stays the same. You can type the letter **T** in a search without leaving the map. While walking, **T** still opens settings.
+- **First person** is available from the pause menu. Press **Esc** and choose **First person** or **Third person**. **V** switches views while walking or paused and returns you to the garden. A normal launch restores your last view. Run `Honglou.exe -FirstPerson` to start in first person.
+- **Language and reading** use **L** to change the interface language and **J** to open the book. In the novel, **B** cycles through Chinese, English and parallel text. The English draft is still under review.
+
+### v8 test results
+
+- I extracted all 11 volumes into an empty folder. The SHA-256 hashes of all 59 files matched the tested Windows build.
+- A 70-step in-game run covered first person, indoor turns, the atlas, saved games and parallel reading. A separate doorway and wall route recorded 609 frames in first person and 630 in third person. No camera obstruction was detected on that route.
+- In-game checks covered first visits to rooms, an upstairs arrival, free placement and walking after travel. A separate test exercised 140,616 landing cases across all 3,348 destinations.
+- I compared six weather presets from one position, tested shelter from rain and snow, resumed time after menus and loaded older saves. Stone, wood, wet surfaces and frost also received a visual pass.
+
+Coverage is limited to the routes, scenes and hardware tested. If you get stuck, please include the location, floor, camera mode and steps so I can retrace your path.
+
+### Story production
+
+The character films and story are in production locally and remain unreleased. Narration and dialogue stay in Mandarin. During playback, **U** switches between Traditional Chinese and English subtitles. I’ve cancelled the English dub. The Free Roam download includes no story films, narration or character dialogue.
+
+The original entries below record earlier tests, including bilingual dubbing experiments, and the plans and permissions at the time. The [MIT License](LICENSE.md) and [terms for other works](RIGHTS.md#english) explain the current scope.
+
+---
+
 ## 24 December 2026 · Free Roam v7
 
 Press **V** for an eye-level view. Press it again to bring back the faint silhouette. The third-person camera looks through doorways and adjusts to moving doors. **C** recenters the view and **X** toggles automatic following. **L** switches languages. In the reader (**J**), press **B** for parallel text. The English translation is still under review.

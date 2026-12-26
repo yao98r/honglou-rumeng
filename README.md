@@ -10,10 +10,16 @@
 一人開發　／　Unreal Engine 5.9　／　正心中學數理實驗班高二  
 **6.3 astra 助力**
 
-**[下載純遊園版 v6 · Windows 64 位元 · 繁體中文](https://github.com/yao98r/honglou-rumeng/releases/tag/free-roam-v6)**  
-可離線遊玩，沒有劇情對白。兩卷合計 2.73 GB，建議預留 7 GB。  
-在 Assets 下載 .001 和 .002 放在同一資料夾，用 [7-Zip](https://www.7-zip.org/) 解壓 .001。閱讀 EULA.txt 後，開啟 Honglou.exe。  
-第一次入園，按 Esc → 遊園路線 → 曲徑通幽 → 開始循路。按 F 可停下來自由走。
+**[下載純遊園版 v8 · Windows 64 位元 · 繁體中文與 English](https://github.com/yao98r/honglou-rumeng/releases/tag/free-roam-v8)**<br>
+離線遊玩，下載共 2.73 GB。園裡有腳步、風聲和雨聲。人物影片、對白與旁白由劇情版另行製作。<br>
+[English download and controls](#english)　·　[v8 更新與測試](UPDATES.md#v8-zh)
+
+在下載頁的 **Assets** 下載 **.001 至 .011 全部 11 個分卷**，放進同一資料夾，保留檔名。可用 SHA256SUMS.txt 核對下載。用 [7-Zip](https://www.7-zip.org/) 只解壓 .001，其餘 10 卷會自動讀取。<br>
+閱讀隨附的授權說明，保留解壓後的資料夾結構，開啟 `Honglou.exe`。<br>
+
+**想用第一人稱遊園？** 入園按 **V**，或按 **Esc** 選「第一人稱遊園」。視線裡的背影會消失，用滑鼠或方向鍵轉頭，**A、D** 左右平移。想找回背影，按 **Esc** 選「切回第三人稱」。在暫停選單按 **V** 也會切換視角並直接回園。一般啟動會沿用上次視角。想直接以第一人稱啟動，可執行 `Honglou.exe -FirstPerson`。
+
+第一次入園，按 **Esc → 遊園路線 → 曲徑通幽 → 開始循路**。按 **F** 就能停下來。想先看瀟湘館，按 **M** 選地名，再按 **T**。
 
 **歡迎各大專院校及國立故宮博物院洽詢**　[stu310111@shsh.tw](mailto:stu310111@shsh.tw)  
 **信箱勘誤**　我把大觀園的路標做進了遊戲，結果先把自己的信送錯了門。🥲  
@@ -100,10 +106,10 @@
 
 | 企劃 | 最初的原型與中途試作 | 現在採用的方向 |
 | --- | --- | --- |
-| 園子 | Godot 第一人稱步行原型 | UE5.9 第三人稱探索，用淡淡的背影保留視線 |
+| 園子 | Godot 第一人稱步行原型 | UE5.9 按 V 切換第一、第三人稱，第三人稱保留朦朧背影 |
 | 人物 | 試過寫實及動漫角色模型，也試過光點 | 遊園留模糊人形，故事人物用固定的寫實定妝與影片呈現 |
 | 故事 | 先做純遊園 | 保留獨立純遊園版，另做可選情榜視角、依章回指引前進的故事版 |
-| 語言 | 繁體中文 | 全書有中英對讀初稿。地名已有英譯，配音與說明仍在製作 |
+| 語言 | 繁體中文 | 遊園可切換中英介面、地圖與原著對讀。製作中的劇情採中文原聲與中英字幕 |
 
 想知道哪些已做、哪些還在工地，請看[完整企劃](ROADMAP.md)和[更新紀錄](UPDATES.md)。
 
@@ -113,54 +119,49 @@
 
 我把目前能公開的原創程式碼以 MIT 授權釋出。遊戲用到的引擎、字型、聲音模型和參考資料各有使用條件，我不能替別人授權。後續會分批補上驗證過的內容。
 
-## 這次更新，終於能邊走邊看風景了
+## v8　今天想走到瀟湘館，還是先去聽雨？
 
-上次我走到園門口，光是把鏡頭調正，就已經很想坐下來喝杯茶。現在輕點 A、D 可以側移，按住就會跟著轉彎。按 F 循路時，想停下來看匾額，可以隨時轉動滑鼠。停手約兩秒，鏡頭再慢慢轉回去。
+我很喜歡從沁芳亭一路走到瀟湘館。不過，假如你剛讀到第四十五回，想知道黛玉房裡的書架擺在哪裡，總不能要你先替我走完一趟園子。
 
-| 在園裡想做的事 | 操作 |
+按 **M** 打開輿圖，搜尋「黛玉臥房」或 **Daiyu's Bedroom**，點選結果，再按 **T**。初次也能直接進房。按 **Y** 選 **5 細雨**，再按 **Y** 回園，接著按 **J** 翻原著。想比對英文，閱讀時按 **B**。至於書架究竟該擺在哪面牆，歡迎拿原文來和我討論。
+
+| 想做的事 | 操作 |
 | --- | --- |
-| 把鏡頭轉回前方 | C、Home 或滑鼠中鍵 |
-| 暫時關掉或恢復自動跟隨 | X，會記住上次的選擇 |
-| 調整視角和轉頭速度 | T 開啟設定 |
-| 在輿圖選路、開始或暫停循路 | M 選路，F 啟停 |
+| 找路、選樓層 | **M** 打開輿圖，拖曳移圖，滾輪縮放，**Tab** 換層。可查地名、別名或回次。 |
+| 直接到場 | 選景點或房間，也可按住 **Shift** 點選安全落腳處。點「直接傳送」或按 **T** 即可。傳送會記錄到訪，步行里程維持原值。 |
+| 沿途慢慢走 | 圖上選好去處，按 **Enter** 看指引或按 **F** 自動循路。途中再按 **F** 停步。**WASD** 行走，按住 **Shift** 快走，**E** 開門窗或坐下。 |
+| 看園子，也看屋裡 | **V** 切換第一、第三人稱。第一人稱看不到背影。第三人稱開啟自動視角時，輕按 **A、D** 側移，按住轉向。**C**、**Home** 或滑鼠中鍵回正，**X** 切換跟隨。 |
+| 換天氣 | **Y** 開啟「四時風物」。**1** 隨景、**2** 晴朗、**3** 陰天、**4** 薄霧、**5** 細雨、**6** 大雨、**7** 飛雪、**8** 自然變化。再按 **Y** 返回。 |
+| 切換語言、翻書 | 行走或暫停時按 **L** 切換繁中與英文介面。**J** 查附近原文，讀小說時按 **B** 輪換中文、英文和中英對讀。 |
+| 調整設定、留景與存檔 | 離開輿圖，行走時按 **T** 開啟設定。**P** 留景，**F12** 拍無字畫面。**F5** 更新自動記錄，**F6** 手動存檔，**F9** 讀取。 |
 
-繁中純遊園版已在本機 Windows 封裝版測過。第一次測試漏掉了幾個按鍵，這次補測的經過寫在[開發手記](NOTES.md)。[查看本次測試和仍在製作的功能](UPDATES.md)。
+「自然變化」每隔 90 秒遊園時間換一次天氣。打開選單、輿圖、書冊或留景時，計時暫停。雨停後可以低頭看看石板，它會慢慢乾。
 
 ## 目前可以走到哪裡
 
 | 內容 | 目前進度 |
 | --- | --- |
-| 純遊園 | 繁體中文 Windows 版已在本機封裝並通過首輪實機測試。模糊人影帶路，可開輿圖、選路線、進屋、翻原著、拍照、存讀進度，沒有劇情對白。 |
-| 情榜與劇情 | 已設計 17 個主視角。長輩在故事中登場。沿途指引接上寫實人物影片，從木石前盟走入一百二十回。影片仍在分批製作與校對。 |
-| 原著對讀 | 程甲本 120 回，3,304 組中英段落、157 則譯註。離線讀本可由 1,215 幕故事回查原文。AI 協助試譯，尚待逐句審校。 |
-| 雙語遊戲 | 已在 UE5 試過中英文介面、地圖搜尋、原著對讀，以及四種字幕和配音搭配。輿圖已譯 3,856 筆名稱與描述，遊戲排版、英文配音和最終封裝仍在做。 |
-| 色彩與步行 | 修正荷花、屋瓦、草葉和室內明暗，已重拍 17 個固定機位。尋路測試覆蓋 1,292 個場址和 2,056 間房，物件和畫面還要實看。 |
-| 公開內容 | 此處收錄供閱讀的原創原始碼與製作筆記。可執行檔、場景資產、影音與模型權重沒有上傳，本庫無法單獨建置完整遊戲。 |
+| [純遊園版 v8](https://github.com/yao98r/honglou-rumeng/releases/tag/free-roam-v8) | Windows 離線遊園，繁中與英文共用同一份下載。九條遊線、兩種視角、地圖選點、天氣、閱讀、留景和存讀檔都在這一版。 |
+| 景點與室內 | 輿圖有 1,292 個場址和 2,056 筆房間索引，共 3,348 個去處。數字包含同一宅院裡的不同房間和樓層。 |
+| 原著對讀 | 程甲本 120 回，3,304 組中英段落、157 則譯註。英文為 AI 協助試譯，仍在逐句校讀。 |
+| 情榜與劇情 | **仍在本機製片，尚未發布。** 企劃有全書主線與 17 個人物視角。長輩只在故事裡登場。旁白、對白保留中文原聲，影片中按 **U** 切換繁中、英文字幕。英文配音計畫已取消。 |
+| 公開原始碼 | [原始碼導覽](SOURCES.md)收錄部分專案程式與製作筆記。要遊玩請從上方下載頁取得 Windows 版。僅有本庫的檔案無法建置完整遊戲。 |
 
 ## 我會繼續更新這座園子
 
-**我會繼續做下去，也會把做成和沒做成的事都寫下來。** 學測前進度可能有快有慢。每次有一批內容完成驗證，我會在[更新紀錄](UPDATES.md)寫清楚版本、改動、實際測過的範圍和還卡在哪裡。若方向改了，也會留下理由和前後差異。
+學測前進度可能有快有慢。我會把每一批改動、實測範圍和沒做成的事都寫進[更新紀錄](UPDATES.md)。先前有幾個按鍵漏測了，[開發手記](NOTES.md)留下了這段經過。
 
-| 接下來要做 | 大家可以期待什麼 |
-| --- | --- |
-| 走完整座園 | 從榮寧二府、大觀園走到京郊、江南與夢境。逐處補門窗、房間、家具、器物和沿路的聲音。 |
-| 把路認清 | 地圖找別名、看樓層、設路標、走錯重算。想慢慢走就關掉指引，想重遊就回到已發現的地點。 |
-| 把人留在故事裡 | 情榜十七個視角，從木石前盟、太虛幻境到第一百二十回。寫實人物影片、造型考據、章回指引和可暫停的字幕一起做。 |
-| 讓人物開口 | 各角色固定長相和聲線，旁白、對白和畫面分開處理。先從雨夜送燈、劉姥姥赴宴和黛玉焚稿聽出差別。 |
-| 讓人讀回原著 | 繁中、英文介面與地圖，字幕和配音可分開切換。程甲本一百二十回逐段對讀，回看故事出處。 |
-| 把遊戲交到手上 | 分開測試純遊園版與完整故事版，驗證 Windows 離線啟動、存讀、效能和更新相容性。可公開的程式與測試紀錄逐批補上。 |
+- **園子**　沿九條遊線重看窄門、樓梯、窗邊陳設和視線遮擋。換個季節與時辰，再看雨雪、草木和水面。
+- **原著**　繼續校讀英譯，核對地名、人物稱謂、詩句和章回出處。
+- **故事**　從瀟湘館雨夜送燈、劉姥姥赴宴和黛玉焚稿，逐場核對定妝、中文聲線、環境音、字幕時機與下一步指引。
+- **交付**　遊園與劇情分開驗收，檢查 Windows 離線啟動、存檔相容和效能。劇情版的發布日期還沒定。
 
-**[查看完整企劃、尚未完成的項目和驗收方式 →](ROADMAP.md)**　·　[目前實測到哪裡](UPDATES.md)
-
-每一列都是我接下來要做或繼續打磨的事。[繁中純遊園版 v6](https://github.com/yao98r/honglou-rumeng/releases/tag/free-roam-v6) 已開放下載。劇情版和雙語版將在測試後另行公告。公開原始碼的範圍與引用規則仍依[權利聲明](RIGHTS.md)辦理。
-
-**下次預告　｜　瀟湘館的一場雨**  
-在遊園裡認路，再看第四十五回寶玉折回來的那一刻。下一篇手記會拿同一句旁白，比較停頓、雨聲和字幕怎樣配合。另會公布雙語切換的實測畫面。進度按實際驗收更新，日期尚未定。
+**[查看完整企劃與驗收方式 →](ROADMAP.md)**　·　[本次實測](UPDATES.md#v8-zh)　·　[程式與其他內容的使用方式](RIGHTS.md)
 
 <a id="names"></a>
 ## 世界各地怎麼稱呼這座園子
 
-以下為遊戲各語暫譯名與簡介。**目前規劃的遊戲語言為繁體中文與英語**，其他語言先提供作品介紹。
+以下為遊戲各語暫譯名與簡介。**遊園版支援繁體中文與英語**，其他語言先提供作品介紹。
 
 | 語言 | 作品名稱 | 內容 |
 | --- | --- | --- |
@@ -174,7 +175,7 @@
 | Deutsch | Ein Traum in roten Gemächern | Entdecke die Höfe und Gärten aus dem Roman *Der Traum der roten Kammer*. |
 
 <details>
-<summary>情榜十七人與園中地名　·　Characters and places</summary>
+<summary>製作中的情榜十七人與園中地名　·　Planned story perspectives and garden locations</summary>
 
 | 情榜 | English | 情榜 | English |
 | --- | --- | --- | --- |
@@ -201,7 +202,16 @@
 <a id="english"></a>
 ## A Dream of Red Mansions
 
-**A solo project by 陳耀川（CHEN YAO CHUAN） · With support from 6.3 astra**
+**A solo project by 陳耀川（CHEN YAO CHUAN） · 星海奧拓 StarSea · 天河菁英超級聯盟**<br>
+Unreal Engine 5.9 · With support from **6.3 astra**
+
+**[Download Free Roam v8 for 64-bit Windows](https://github.com/yao98r/honglou-rumeng/releases/tag/free-roam-v8)** · 2.73 GB · Offline · Traditional Chinese and English in one download
+
+Under **Assets**, download **all 11 volumes (.001 through .011)** and keep their original names in the same folder. You can check the hashes against SHA256SUMS.txt. Open only .001 with [7-Zip](https://www.7-zip.org/) to read all volumes in order. Read the included license terms, leave the folders in place and run `Honglou.exe`. Press **L** once the garden appears to switch to English.
+
+**Prefer first person?** Press **V** in the garden, or press **Esc** and choose **First person**. The silhouette disappears. Look around with the mouse or arrow keys and use **A** and **D** to sidestep. Choose **Third person** from the pause menu to bring the silhouette back. Pressing **V** while paused also switches views and takes you straight back to the garden. A normal launch restores your last view. Run `Honglou.exe -FirstPerson` to start in first person.
+
+For a first walk, press **Esc**, open **Garden Tours**, pick the first tour and choose **Follow route**. Press **F** to stop. [See the v8 changes and test results](UPDATES.md#v8-en).
 
 In Chapter 45, Baoyu is about to walk out into the autumn rain. Daiyu reaches for a glass lantern on a bookshelf. I wanted to be able to close the book at that moment, step outside Bamboo Lodge and find my own way home in the dark.
 
@@ -213,13 +223,28 @@ There’s a Chinese saying about offering a brick in the hope of getting jade in
 
 I’m still putting my learning portfolio together. I want to show what went wrong, why I changed it and what happened on the next walk through the garden. I’m releasing the original code here under MIT as I go.
 
-**[Download Free Roam v6 for Windows 64-bit](https://github.com/yao98r/honglou-rumeng/releases/tag/free-roam-v6)** · Traditional Chinese only, offline, no story dialogue. Download both .001 and .002 under Assets into one folder. Extract .001 with 7-Zip, read EULA.txt and run Honglou.exe. Keep the other files in place.
+### A first visit to Bamboo Lodge
 
-Free Roam includes an optional follow camera. Tap A or D to sidestep, or hold either key to turn. Look around with the mouse while following a route. Press C, Home or the middle mouse button to recenter. X toggles automatic tracking and T opens settings.
+Press **M**, search for **Daiyu's Bedroom** or **黛玉臥房**, select the result and press **T**. You can go straight inside on your first visit. Press **Y**, choose **5** for drizzle and press **Y** again. Open the novel with **J** and use **B** to compare the Chinese and English passages.
 
-The offline reader now pairs 3,304 passages across all 120 chapters with a new AI-assisted English draft. It includes 157 notes and links 1,215 scenes to the Chinese text. The translation still needs a close editorial reading. I’m working on the films, the English voice tracks and the map. You can follow the [test notes](UPDATES.md#english) here. The bilingual reader and story build remain local.
+| What you want to do | Controls |
+| --- | --- |
+| Find a place | **M** opens the map. Drag to pan, scroll to zoom and press **Tab** to change floors. Search by name, alias or chapter. |
+| Travel directly | Select a place or room, or **Shift-click** a safe spot. Click **Travel** or press **T**. The visit is recorded and your walking distance stays the same. |
+| Walk there | On the map, **Enter** shows directions and **F** follows the route. Press **F** again to stop. Use **WASD** to walk, hold **Shift** to hurry and press **E** to open doors and windows or take a seat. |
+| Change the view | **V** switches between first person and a third-person view with a faint silhouette. With automatic tracking on in third person, tap **A** or **D** to sidestep or hold to turn. **C**, **Home** or middle-click recenters the camera. **X** toggles tracking. |
+| Change the weather | **Y** opens Weather. Choose **1** Seasonal, **2** Clear, **3** Overcast, **4** Mist, **5** Drizzle, **6** Rain, **7** Snow or **8** Dynamic. Press **Y** again to return. |
+| Switch languages and read | **L** changes the interface while walking or in the pause menu. **J** opens the book. In the novel, **B** cycles through Chinese, English and parallel text. |
+| Adjust settings, take photos and save | While walking, **T** opens settings. **P** opens photo mode. **F12** saves a clean shot. **F5** updates the autosave, **F6** opens manual saves and **F9** loads a save. |
 
-This repository contains **selected open-source code**. The engine, editor tools, game assets, recordings, weights and Windows build are separate. The repository alone cannot build the full game. See the [source guide](SOURCES.md).
+Dynamic weather changes every 90 seconds of exploration. Menus, the map, the reader and photo mode pause the clock. After a shower, look down at the paving stones and watch them dry.
+
+### What’s in this download
+
+- **Free Roam v8** includes nine garden tours. The map lists 1,292 places and 2,056 room entries, including rooms on different floors of the same building. You can hear footsteps, wind and rain as you walk.
+- **The offline reader** pairs 3,304 passages across all 120 chapters of the Chengjia edition, with 157 notes. The AI-assisted English draft is still under review.
+- **Story mode is in production locally and has no public release yet.** The plan covers the full story and 17 character perspectives. Elders appear only in the story. The films keep Mandarin narration and dialogue. **U** switches between Traditional Chinese and English subtitles during playback. I’ve dropped the English dub. Free Roam includes no story films, narration or character dialogue.
+- **The repository** contains [selected project code and notes](SOURCES.md#english). A complete build requires additional assets. Use the download above to play.
 
 ### Why I changed the rules
 
@@ -229,11 +254,13 @@ The [original notice](https://github.com/yao98r/honglou-rumeng/blob/82d21a23ddb1
 
 ### My commitment to updates
 
-I’ll keep developing the game and share verified milestones, including the rough edges. Each entry will say what changed, what I actually tested and what still needs work. I’ll explain changes in direction and flag delays instead of guessing a release date. See the [full development plan](ROADMAP.md#english) and [test and update log](UPDATES.md#english).
+I’ll keep checking doorways, stairs, views through windows and the way the garden looks as the weather changes. The English text needs another pass for names, verse and chapter references. For the story, I’m checking the lantern scene at Bamboo Lodge, Granny Liu’s banquet and Daiyu burning her manuscripts. I’ll compare faces, Mandarin voices, background sound, subtitle timing and directions to the next scene.
+
+I’ll test the two editions separately for offline startup, performance and save compatibility on Windows. Schoolwork can affect the pace. The story release date is still open. See the [development plan](ROADMAP.md#english) and [test and update log](UPDATES.md#english) for what worked and what still needs attention.
 
 ### Quotations and enquiries
 
-I welcome enquiries from universities, colleges and the National Palace Museum, especially about classical literature, gardens, historical objects and digital exhibitions. I’m busy with school and preparing for Taiwan’s university entrance exam, so replies may take a little longer than usual.
+I welcome enquiries from universities, colleges and the National Palace Museum, especially about classical literature, gardens, historical objects and digital exhibitions. I’m busy with school and preparing for Taiwan’s General Scholastic Ability Test (學測), so replies may take a little longer than usual.
 
 Include the full copyright and permission notice in all copies or substantial portions of the code. LICENSE.md already includes the author, project and source URL. For a paper or presentation, here is a suggested citation.
 
