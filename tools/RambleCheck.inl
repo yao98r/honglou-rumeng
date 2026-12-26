@@ -1,6 +1,9 @@
 // Commandlet-style QA run within the cooked game. It only touches this game's
 // scene, its viewport and an isolated set of saves. No external input or capture.
 #include "InputKeyEventArgs.h"
+#include "TravelCheck.inl"
+#include "WeatherCheck.inl"
+#include "SurfaceCheck.inl"
 // Captures the actual camera at fixed distances through a swinging gate, a turn
 // under the eaves and a sliding door. Run only with the isolated RambleProbe.
 static void CheckWallRoute(FRubyJourney& J,float Delta)
@@ -58,6 +61,9 @@ static void CheckRamble(FRubyJourney& J,float Delta)
     using E=FRubyJourney::EMode;
     using P=FRubyFolio::EPage;
     if(J.bTesting||J.bShutdown || !FParse::Param(FCommandLine::Get(),TEXT("RambleProbe")))return;
+    if(FParse::Param(FCommandLine::Get(),TEXT("TravelProbe"))){CheckTravel(J,Delta);return;}
+    if(FParse::Param(FCommandLine::Get(),TEXT("WeatherProbe"))){CheckWeather(J,Delta);return;}
+    if(FParse::Param(FCommandLine::Get(),TEXT("SurfaceProbe"))){CheckSurfaces(J,Delta);return;}
     if(FParse::Param(FCommandLine::Get(),TEXT("WallProbe"))){CheckWallRoute(J,Delta);return;}
     static int32 S=0,Total=0;
     static double Wait=0.,Time=0.,WalkTime=0.,Dist=0.;
@@ -356,6 +362,14 @@ static void CheckRamble(FRubyJourney& J,float Delta)
         Photo(TEXT("26-first-gate"));return;
     case 66:
         Tap(EKeys::V);Next(TEXT("V back to third"));return;
+    case 67:
+        Tap(EKeys::Y);Next(TEXT("Y via player controller"));return;
+    case 68:
+        if(J.Mode!=E::Folio || !J.Folio.IsOpen() || J.Folio.CurrentPage()!=P::Weather)
+        {Finish(false,TEXT("weather shortcut binding"));return;}
+        if(!J.Folio.HandleKey(EKeys::Y) || J.Mode!=E::Walk || J.Folio.IsOpen())
+        {Finish(false,TEXT("weather shortcut return"));return;}
+        Next(TEXT("Y returns from weather"));return;
     default:
     {
         FRubyCabinet Saved;
