@@ -19,7 +19,9 @@ public:
     // May return false if source data or cooked resources are missing.
     // Remaining subsystems still run. Repeated initialization is a no-op.
     bool Initialize(const TSharedPtr<FJsonObject>& Garden, const TMap<FString, UStaticMesh*>& Models);
-    void SetTime(int32 Hour, int32 Weather);
+    void SetTime(int32 Hour, int32 Climate, int32 Mode=0, double Passage=0.);
+    // Inspect the current weather and the real, visible instance buffers on demand.
+    void ProbeWeather(float& Rain,float& Snow,float& Wet,float& Frost,int32& Visible,int32& Leaks) const;
     void SetQuality(int32 Level);
     void SetView(const FVector& EyeCm, bool bIndoor, bool bMenu=false);
     void SetWindow(int32 JsonIndex, float OpenFraction);
@@ -44,7 +46,7 @@ private:
     void TickMeadow();
     void SetupWildlife(const FJsonObject& Garden, const TMap<FString,UStaticMesh*>& Models);
     void SetupAudio(const FJsonObject& Garden);
-    void ApplyTime();
+    void ApplyTime(bool bCapture=true);
     void TickLights(float Dt);
     void TickAudio(float Dt);
     void TickWildlife(float Dt);

@@ -8,9 +8,11 @@ struct HONGLOU_API FRubyPreferences
 {
     double Master=.83,Music=.66,Ambient=.9,FX=.86,Narration=1.,Dialogue=1.,Fov=68.,Sensitivity=.42,Sway=.58,Scale=1.;
     int32 Quality=1,Hour=1,Climate=0,Cap=1;
+    int32 WeatherMode=0;
+    double WeatherTime=0.;
     bool bAssistCamera=true;
     bool bFirstPerson=false;
-    bool bEnglish=false,bEnglishSubs=false,bEnglishSpeech=false;
+    bool bEnglish=false,bEnglishSubs=false;
     int32 BookLanguage=0; // 0 original, 1 English, 2 paragraph pairs
     bool bReverse=false,bGuide=true,bHud=true,bMinimap=true,bSubtitles=true;
     bool bFullscreen=false,bPhoto=false,bManual=true,bAmbientClock=false;
@@ -29,6 +31,8 @@ struct HONGLOU_API FRubyEntry
     HonglouWalk::Point At{0.,100.,0},Mark{};
     double Yaw=0.,Pitch=.095,Height=0.,Km=0.,Stamp=0.;
     int32 Hour=1,Climate=0;
+    int32 WeatherMode=0;
+    double WeatherTime=0.;
     bool bHasMark=false,bHasHeight=false,bGuide=true,bAmbientClock=false;
     TMap<FString,bool> Doors;
     TArray<FString> Visited,Tour;
@@ -40,6 +44,8 @@ struct HONGLOU_API FRubyHeading
     FString Name,District,Date;
     double Stamp=0.,Km=0.;
     int32 Level=0,Hour=1,Climate=0;
+    int32 WeatherMode=0;
+    double WeatherTime=0.;
     bool bPresent=false,bDamaged=false,bBackup=false,bTemporary=false,bLegacy=false;
 };
 
@@ -65,4 +71,3 @@ private:
     FString Root,LegacyRoot;
     bool bBaseReadOnly=true;
 };
-

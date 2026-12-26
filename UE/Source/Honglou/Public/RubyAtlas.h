@@ -29,6 +29,8 @@ public:
     bool HandleKey(const FKey& Key);
     /** Apply the same search as editing the query box. Returns the leading site ID. */
     int32 FindText(const FString& Query);
+    /** Select a free point as with Shift-click, snapping only on its own floor. */
+    bool SelectPoint(FPoint Position);
     void Shutdown();
 
     TFunction<HonglouWalk::Pose()> GetPose;
@@ -37,7 +39,10 @@ public:
     TFunction<bool(int32,FPoint,bool)> StartWalk;
     TFunction<void()> ClearRoute;
     TFunction<bool(int32)> Visited;
-    TFunction<bool(int32)> Teleport;
+    // Travel is independent of walking routes and visit history. INDEX_NONE
+    // carries the actual, same-floor position selected on the survey.
+    TFunction<bool(int32,FPoint)> CanTeleport;
+    TFunction<bool(int32,FPoint)> Teleport;
     TFunction<int32()> GetPin;
     TFunction<void(int32)> SetPin;
     TFunction<FTrace()> GetRoute;
